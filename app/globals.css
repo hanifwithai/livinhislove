@@ -22,3 +22,20 @@
 .button-outline { display: inline-flex; align-items: center; gap: .5rem; border-radius: .5rem; border: 1px solid var(--line); background: transparent; color: var(--ink); padding: .625rem 1.25rem; font-size: .875rem; font-weight: 500; text-decoration: none; transition: color .2s ease, background-color .2s ease, border-color .2s ease, transform .2s ease; }
 .button-outline:hover { background: var(--line); transform: translateY(-1px); }
 .prose-head { border-top: 1px solid var(--line); padding-top: 3rem; }
+
+/* Reading mode: narrow = centered ~640px, wide = full viewport width */
+.page-wide { max-width: none; }
+.detail-title { font: 500 clamp(44px, 6vw, 80px) / 1 var(--serif); letter-spacing: -0.04em; margin: 0; }
+.story-full { width: 100%; border-top: 1px solid var(--line); margin-top: 1rem; }
+.story-full-inner { width: 100%; padding: 2.5rem clamp(1rem, 4vw, 3rem) 4rem; }
+.story-title { font: 500 clamp(22px, 3vw, 30px) / 1.2 var(--serif); letter-spacing: -0.02em; margin: 0 0 1.25rem; }
+.reading-content { max-width: 640px; margin-inline: auto; transition: max-width 0.25s ease; }
+.reading-mode.is-wide .reading-content { max-width: none; }
+.reading-mode .prose { max-width: none; }
+.reading-mode.is-wide .prose { max-width: none; }
+.reading-mode .reading-controls { margin: 0 0 1.5rem; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; vertical-align: middle; }
+.seg button { border: 0; border-radius: 0; background: transparent; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.active { background: var(--ink); color: var(--paper); }
+.scale-ctrl { display: inline-flex; align-items: center; gap: 6px; }

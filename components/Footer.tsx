@@ -1,4 +1,13 @@
 import Link from "next/link";
+import { InstagramIcon, MailIcon, WhatsAppIcon, StravaIcon } from "@/components/SocialIcons";
+
+const STRAVA_URL = "https://strava.app.link/Y2CenX6uR8b";
+const INSTAGRAM_URL = "https://instagram.com/hanifudinfuadii";
+const EMAIL = "framedbyheart@outlook.com";
+const WA_URL = "https://wa.me/6285119723762";
+
+const socialLink =
+  "inline-flex items-center gap-2 text-sm text-ink hover:text-rust transition-colors";
 
 export default function Footer() {
   return (
@@ -25,20 +34,29 @@ export default function Footer() {
           </div>
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted mb-4">Kontak</h4>
-            <ul className="space-y-2">
+            <ul className="space-y-3">
               <li>
-                <a href="https://instagram.com/hanifudinfuadii" target="_blank" rel="noopener" className="text-sm text-teal hover:text-rust underline underline-offset-2 transition-colors">
-                  Instagram: @hanifudinfuadii
+                <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className={socialLink}>
+                  <InstagramIcon className="w-5 h-5 shrink-0 text-teal" />
+                  <span className="truncate">@hanifudinfuadii</span>
                 </a>
               </li>
               <li>
-                <a href="mailto:framedbyheart@outlook.com" className="text-sm text-teal hover:text-rust underline underline-offset-2 transition-colors">
-                  Email: framedbyheart@outlook.com
+                <a href={`mailto:${EMAIL}`} className={socialLink}>
+                  <MailIcon className="w-5 h-5 shrink-0 text-teal" />
+                  <span className="truncate">{EMAIL}</span>
                 </a>
               </li>
               <li>
-                <a href="https://wa.me/6285119723762" target="_blank" rel="noopener" className="text-sm text-teal hover:text-rust underline underline-offset-2 transition-colors">
-                  WA: 0851 1972 3762
+                <a href={WA_URL} target="_blank" rel="noopener" className={socialLink}>
+                  <WhatsAppIcon className="w-5 h-5 shrink-0 text-teal" />
+                  <span className="truncate">0851 1972 3762</span>
+                </a>
+              </li>
+              <li>
+                <a href={STRAVA_URL} target="_blank" rel="noopener" className={socialLink}>
+                  <StravaIcon className="w-5 h-5 shrink-0 text-[#FC4C02]" />
+                  <span className="truncate">Strava — Y2CenX6uR8b</span>
                 </a>
               </li>
             </ul>
@@ -50,9 +68,27 @@ export default function Footer() {
         </div>
         <div className="border-t border-line pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-[10px] text-muted/60">© {new Date().getFullYear()} Aksara Kasih</p>
-          <div className="flex gap-4">
-            <a href="https://instagram.com/hanifudinfuadii" target="_blank" rel="noopener" className="text-[10px] text-muted hover:text-rust transition-colors">Instagram</a>
-            <a href="mailto:framedbyheart@outlook.com" className="text-[10px] text-muted hover:text-rust transition-colors">Email</a>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" className="text-muted hover:text-rust transition-colors">
+              <InstagramIcon className="w-5 h-5" />
+            </a>
+            <a href={`mailto:${EMAIL}`} aria-label="Email" title="Email" className="text-muted hover:text-rust transition-colors">
+              <MailIcon className="w-5 h-5" />
+            </a>
+            <a href={WA_URL} target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp" className="text-muted hover:text-rust transition-colors">
+              <WhatsAppIcon className="w-5 h-5" />
+            </a>
+            <a
+              href={STRAVA_URL}
+              target="_blank"
+              rel="noopener"
+              aria-label={`Strava — ${STRAVA_URL}`}
+              title={STRAVA_URL}
+              className="inline-flex items-center gap-1.5 text-[10px] text-muted hover:text-rust transition-colors"
+            >
+              <StravaIcon className="w-4 h-4 text-[#FC4C02]" />
+              <span>Strava — Y2CenX6uR8b</span>
+            </a>
           </div>
         </div>
       </div>

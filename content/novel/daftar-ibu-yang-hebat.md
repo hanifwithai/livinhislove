@@ -36,7 +36,7 @@ synopsis: >-
 
 
   Jangan lupakan dirimu sendiri.
-cover: mxsu7oux-f315c7ed.jpg
+cover: mxsvp8tc-2bef8ce4.jpg
 ---
 Novel ini lahir dari pertanyaan yang lama disimpan penulisnya: apa yang harus dilakukan seseorang ketika ia sudah menunggu terlalu lama, dan orang yang ditunggunya tidak juga kembali? Pertanyaan itu terasa sederhana, tetapi menyimpan rasa berantakan yang dikenal banyak orang dewasa, yaitu ketika hidup terus berjalan sementara hati masih tertinggal di masa kecil.
 
