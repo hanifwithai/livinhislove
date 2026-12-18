@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 type Kind = "novel" | "tulisan";
 
@@ -109,15 +110,54 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
     }
   }
 
+  const inputClasses =
+    "w-full rounded-lg border border-line bg-paper text-ink px-3.5 py-2.5 text-sm focus:outline-none focus:ring-1.5 focus:ring-rust transition-colors";
+  const labelClasses = "block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider";
+  const btnKind =
+    "px-4 py-2 rounded-lg text-sm font-medium transition-all border rounded-md hover:scale-[1.02] active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-rust";
+
   if (!token) {
     return (
-      <form onSubmit={login} style={{ marginTop: 32, maxWidth: 360 }} data-testid="admin-login">
-        <label> Password admin
-          <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" required style={{ width: "100%", padding: 10, marginTop: 6 }} />
-        </label>
-        <button className="button" style={{ marginTop: 16 }} disabled={saving}>Masuk →</button>
-        {loginError && <p className="muted" style={{ color: "#a33" }}>{loginError}</p>}
-      </form>
+      <section className="section" data-testid="admin-page">
+        <div className="container max-w-md mx-auto">
+          <div className="card mb-6">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="w-8 h-8 rounded-full border border-line flex items-center justify-center text-xs font-bold">A</span>
+              <div>
+                <h2 className="text-lg font-serif">Masuk ke Panel Admin</h2>
+                <p className="text-xs text-muted">Ketikkan kata sandi admin untuk mengelola novel dan tulisan harian.</p>
+              </div>
+            </div>
+            <form onSubmit={login} className="space-y-3" data-testid="admin-login">
+              <label className={labelClasses}>
+                Kata sandi admin
+                <input
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  className={inputClasses}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </label>
+              <button className="button w-full" disabled={saving} data-testid="admin-login-button">
+                {saving ? "Memproses…" : "Masuk →"}
+              </button>
+              {loginError && (
+                <p className="text-xs text-rust bg-rust/10 rounded-lg p-2.5" role="alert">
+                  {loginError}
+                </p>
+              )}
+            </form>
+          </div>
+          <p className="text-center text-xs text-muted">
+            Kembali ke{" "}
+            <Link href="/" className="text-rust hover:underline font-medium">
+              beranda
+            </Link>
+          </p>
+        </div>
+      </section>
     );
   }
 
@@ -130,60 +170,170 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
       setForm({ ...form, [k]: e.target.value }),
   });
 
-  const input = { width: "100%", padding: 10, marginTop: 6 } as React.CSSProperties;
-  const label = { display: "block", marginTop: 16, fontSize: 13 } as React.CSSProperties;
-
   return (
-    <div style={{ marginTop: 32 }} data-testid="admin-panel">
-      <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-        <button onClick={() => setKind("novel")} style={{ fontWeight: kind === "novel" ? 700 : 400 }}>Novel</button>
-        <button onClick={() => setKind("tulisan")} style={{ fontWeight: kind === "tulisan" ? 700 : 400 }}>Tulisan Harian</button>
-        <span style={{ flex: 1 }} />
-        <button onClick={() => { kind === "novel" ? setNovelForm(novelDefaults) : setDailyForm(dailyDefaults); setMessage("Form baru."); }}>+ Baru</button>
-        <button onClick={logout}>Keluar</button>
+    <section className="section" data-testid="admin-page">
+      <div className="container">
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          <div className="lg:w-1/3 space-y-6">
+            <div className="card">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="w-7 h-7 rounded-full border border-line flex items-center justify-center text-xs font-bold bg-ink text-paper">⚙</span>
+                <h2 className="text-lg font-serif">Panel Admin</h2>
+              </div>
+              <p className="text-sm text-muted">Buat, ubah, atau hapus novel &amp; tulisan harian. Perubahan langsung tampil di web.</p>
+            </div>
+
+            <div className="card">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-ink">Tipe konten</h3>
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => setKind("novel")}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all border ${kind === "novel" ? "bg-ink text-paper border-ink" : "bg-paper text-ink border-line hover:bg-line"}`}
+                  >
+                    Novel
+                  </button>
+                  <button
+                    onClick={() => setKind("tulisan")}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all border ${kind === "tulisan" ? "bg-ink text-paper border-ink" : "bg-paper text-ink border-line hover:bg-line"}`}
+                  >
+                    Tulisan Harian
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center justify-between">
+                <button
+                  onClick={() => {
+                    kind === "novel" ? setNovelForm(novelDefaults) : setDailyForm(dailyDefaults);
+                    setMessage("Form baru.");
+                  }}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border border-line text-ink hover:bg-line transition-colors"
+                >
+                  <span>+</span> Baru
+                </button>
+                <button onClick={logout} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border border-line text-ink hover:bg-rust/10 hover:text-rust transition-colors">
+                  Keluar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:w-2/3 flex-1 space-y-6">
+            <form onSubmit={save} className="space-y-4">
+              {kind === "novel" ? (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className={labelClasses}>Judul</label>
+                      <input {...field("title")} className={inputClasses} required />
+                    </div>
+                    <div>
+                      <label className={labelClasses}>Penulis</label>
+                      <input {...field("author")} className={inputClasses} />
+                    </div>
+                    <div>
+                      <label className={labelClasses}>Tahun</label>
+                      <input
+                        type="number"
+                        className={inputClasses}
+                        value={novelForm.year}
+                        onChange={(e) => setNovelForm({ ...novelForm, year: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClasses}>Warna buku</label>
+                      <input {...field("color")} className={inputClasses} placeholder="#8a5a44" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className={labelClasses}>Slug (opsional, otomatis dari judul)</label>
+                    <input {...field("slug")} className={inputClasses} placeholder="cerita-hari-ini" />
+                  </div>
+                  <div>
+                    <label className={labelClasses}>Tagline</label>
+                    <input {...field("tagline")} className={inputClasses} placeholder="Sebuah cerita tentang…" />
+                  </div>
+                  <div>
+                    <label className={labelClasses}>Nama file sampul (di /covers, opsional)</label>
+                    <input {...field("cover")} className={inputClasses} placeholder="kopi-pukul-lima.svg" />
+                  </div>
+                  <div>
+                    <label className={labelClasses}>Sinopsis</label>
+                    <textarea {...field("synopsis")} rows={3} className={`${inputClasses} resize-none`} />
+                  </div>
+                  <div>
+                    <label className={labelClasses}>Cerita di balik novel (markdown)</label>
+                    <textarea {...field("body")} rows={10} className={`${inputClasses} resize-none font-mono text-xs`} />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label className={labelClasses}>Judul</label>
+                    <input {...field("title")} className={inputClasses} required />
+                  </div>
+                  <div>
+                    <label className={labelClasses}>Slug (opsional)</label>
+                    <input {...field("slug")} className={inputClasses} placeholder="catatan-pagi" />
+                  </div>
+                  <div>
+                    <label className={labelClasses}>Tanggal (YYYY-MM-DD)</label>
+                    <input {...field("date")} className={inputClasses} type="date" />
+                  </div>
+                  <div>
+                    <label className={labelClasses}>Kutipan singkat</label>
+                    <input {...field("excerpt")} className={inputClasses} placeholder="Ringkasan satu kalimat…" />
+                  </div>
+                  <div>
+                    <label className={labelClasses}>Isi tulisan (markdown)</label>
+                    <textarea {...field("body")} rows={12} className={`${inputClasses} resize-none font-mono text-xs`} />
+                  </div>
+                </>
+              )}
+              <button className="button w-full md:w-auto" disabled={saving} data-testid="admin-save-button">
+                {saving ? "Menyimpan…" : "Simpan &amp; tampilkan di web"}
+              </button>
+            </form>
+
+            {message && (
+              <div className="rounded-lg border border-line bg-paper-deep p-3.5 text-sm text-ink">
+                {message}
+              </div>
+            )}
+
+            <div className="card">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-semibold text-ink">{kind === "novel" ? "Novel terdaftar" : "Tulisan terdaftar"}</h3>
+              </div>
+              <div className="overflow-hidden rounded-xl border border-line">
+                <ul className="divide-y divide-line">
+                  {(kind === "novel" ? novels : daily).map((slug) => (
+                    <li key={slug} className="flex items-center justify-between px-4 py-3 text-sm transition-colors hover:bg-paper group">
+                      <div className="flex items-center gap-3">
+                        <span className="font-medium text-ink">{slug}</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => loadForEdit(slug)}
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium border border-line text-ink hover:bg-line transition-colors"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => remove(slug)}
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium border border-line text-ink hover:bg-rust/50 hover:text-rust transition-colors"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <form onSubmit={save} style={{ maxWidth: 640 }}>
-        {kind === "novel" ? (
-          <>
-            <label style={label}>Judul<input {...field("title")} style={input} required /></label>
-            <label style={label}>Slug (opsional, otomatis dari judul)<input {...field("slug")} style={input} /></label>
-            <label style={label}>Penulis<input {...field("author")} style={input} /></label>
-            <label style={label}>Tahun<input type="number" value={novelForm.year} onChange={(e) => setNovelForm({ ...novelForm, year: Number(e.target.value) })} style={input} /></label>
-            <label style={label}>Warna buku<input {...field("color")} style={input} placeholder="#8a5a44" /></label>
-            <label style={label}>Tagline<input {...field("tagline")} style={input} /></label>
-            <label style={label}>Nama file sampul (di /covers, opsional)<input {...field("cover")} style={input} placeholder="kopi-pukul-lima.svg" /></label>
-            <label style={label}>Sinopsis<textarea {...field("synopsis")} rows={3} style={input} /></label>
-            <label style={label}>Cerita di balik novel (markdown)<textarea {...field("body")} rows={10} style={input} /></label>
-          </>
-        ) : (
-          <>
-            <label style={label}>Judul<input {...field("title")} style={input} required /></label>
-            <label style={label}>Slug (opsional)<input {...field("slug")} style={input} /></label>
-            <label style={label}>Tanggal (YYYY-MM-DD)<input {...field("date")} style={input} /></label>
-            <label style={label}>Kutipan singkat<input {...field("excerpt")} style={input} /></label>
-            <label style={label}>Isi tulisan (markdown)<textarea {...field("body")} rows={12} style={input} /></label>
-          </>
-        )}
-        <button className="button" style={{ marginTop: 24 }} disabled={saving}>
-          {saving ? "Menyimpan…" : "Simpan & tampilkan di web"}
-        </button>
-      </form>
-
-      {message && <p className="muted" style={{ marginTop: 14 }}>{message}</p>}
-
-      <div style={{ marginTop: 48 }}>
-        <h2 style={{ font: "500 20px Georgia", margin: 0 }}>{kind === "novel" ? "Novel terdaftar" : "Tulisan terdaftar"}</h2>
-        <ul style={{ padding: 0, listStyle: "none" }}>
-          {(kind === "novel" ? novels : daily).map((slug) => (
-            <li key={slug} style={{ display: "flex", gap: 10, alignItems: "center", borderBottom: "1px solid var(--line)", padding: "8px 0" }}>
-              <span style={{ flex: 1 }}>{slug}</span>
-              <button onClick={() => loadForEdit(slug)}>Edit</button>
-              <button onClick={() => remove(slug)}>Hapus</button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    </section>
   );
 }

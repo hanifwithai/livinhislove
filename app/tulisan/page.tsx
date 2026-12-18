@@ -2,14 +2,23 @@ import DailyList from "@/components/DailyList";
 import { getDaily } from "@/lib/content";
 
 export default function TulisanHarian() {
+  const posts = getDaily();
   return (
     <main className="reading" data-testid="writing-page">
-      <p className="eyebrow">Diperbarui setiap hari</p>
-      <h1>Tulisan Harian</h1>
-      <p className="muted">Catatan terbaru ada di atas.</p>
-      <div style={{ marginTop: 32 }}>
-        <DailyList posts={getDaily()} />
-      </div>
+      <section className="section pb-0">
+        <div className="container">
+          <p className="eyebrow">Diperbarui setiap hari</p>
+          <h1 className="mb-4">Tulisan Harian</h1>
+          <p className="muted max-w-lg">Catatan terbaru ada di atas.</p>
+        </div>
+      </section>
+      <section className="section pt-10">
+        <div className="container">
+          <div className="max-w-3xl mx-auto">
+            <DailyList posts={posts} />
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

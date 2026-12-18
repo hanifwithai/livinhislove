@@ -14,10 +14,19 @@ export default async function DailyDetail({ params }: { params: Promise<{ slug: 
 
   return (
     <main className="reading" data-testid="writing-detail-page">
-      <p className="muted">{post.date}</p>
-      <h1>{post.title}</h1>
-      <ReadingMode><article className="prose" dangerouslySetInnerHTML={{ __html: post.html }} /></ReadingMode>
-      <p style={{ marginTop: 48 }}><Link href="/tulisan">← Kembali ke tulisan harian</Link></p>
+      <section className="section">
+        <div className="container">
+          <p className="muted text-xs uppercase tracking-wider mb-3">{post.date}</p>
+          <h1>{post.title}</h1>
+          <div className="mt-10">
+            <ReadingMode><article className="prose" dangerouslySetInnerHTML={{ __html: post.html }} /></ReadingMode>
+          </div>
+        </div>
+      </section>
+
+      <div className="container">
+        <Link href="/tulisan" className="button-outline mb-16">← Kembali ke tulisan harian</Link>
+      </div>
     </main>
   );
 }
