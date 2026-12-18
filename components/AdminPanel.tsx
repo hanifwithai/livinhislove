@@ -36,6 +36,27 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [shownPassword, setShownPassword] = useState("");
+  const [currentPw, setCurrentPw] = useState("");
+  const [newPw, setNewPw] = useState("");
+  const [confirmPw, setConfirmPw] = useState("");
+  const [forgotPw, setForgotPw] = useState(false);
+  const [pwError, setPwError] = useState("");
+  const [pwMsg, setPwMsg] = useState("");
+  const [pwLoading, setPwLoading] = useState(false);
+
+  const [forgotMode, setForgotMode] = useState(false);
+  const [forgotNew, setForgotNew] = useState("");
+  const [forgotConfirm, setForgotConfirm] = useState("");
+  const [forgotKey, setForgotKey] = useState("");
+  const [forgotError, setForgotError] = useState("");
+  const [forgotMsg, setForgotMsg] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+
+  const [uploading, setUploading] = useState(false);
+  const [coverError, setCoverError] = useState("");
+
   useEffect(() => {
     const t = sessionStorage.getItem("admin-token");
     if (t) setToken(t);
@@ -110,6 +131,106 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
     }
   }
 
+  async function revealPassword() {
+    setPwError("");
+    setPwMsg("");
+    if (showPassword && shownPassword) {
+      setShowPassword(false);
+      return;
+    }
+    const res = await fetch("/api/admin/password", { headers: { "x-admin-token": token ?? "" } });
+    const data = await res.json();
+    if (!res.ok) {
+      setPwError(data.error || "Gagal menampilkan password.");
+      return;
+    }
+    setShownPassword(data.password);
+    setShowPassword(true);
+  }
+
+  async function resetPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwError("");
+    setPwMsg("");
+    if (!forgotPw && newPw !== confirmPw) {
+      setPwError("Konfirmasi kata sandi baru tidak cocok.");
+      return;
+    }
+    setPwLoading(true);
+    const res = await fetch("/api/admin/password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-admin-token": token ?? "" },
+      body: JSON.stringify({ currentPassword: currentPw, newPassword: newPw, forgot: forgotPw }),
+    });
+    const data = await res.json();
+    setPwLoading(false);
+    if (!res.ok) {
+      setPwError(data.error || "Gagal reset kata sandi.");
+      return;
+    }
+    sessionStorage.removeItem("admin-token");
+    setToken(null);
+    setCurrentPw("");
+    setNewPw("");
+    setConfirmPw("");
+    setForgotPw(false);
+    setShowPassword(false);
+    setShownPassword("");
+    setPwMsg("Kata sandi berhasil direset. Masuk dengan kata sandi baru.");
+  }
+
+  async function uploadCover(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setCoverError("");
+    setMessage("");
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        headers: { "x-admin-token": token ?? "" },
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Upload gagal");
+      setNovelForm((prev) => ({ ...prev, cover: data.filename }));
+      setMessage(`Sampul diunggah: ${data.filename}`);
+    } catch (err) {
+      setCoverError((err as Error).message || "Upload gagal");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  }
+
+  async function forgotReset(e: React.FormEvent) {
+    e.preventDefault();
+    setForgotError("");
+    setForgotMsg("");
+    if (forgotNew !== forgotConfirm) {
+      setForgotError("Konfirmasi kata sandi tidak cocok.");
+      return;
+    }
+    setForgotLoading(true);
+    const res = await fetch("/api/admin/password/forgot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recoveryKey: forgotKey, newPassword: forgotNew, confirm: forgotConfirm }),
+    });
+    const data = await res.json();
+    setForgotLoading(false);
+    if (!res.ok) {
+      setForgotError(data.error || "Gagal reset.");
+      return;
+    }
+    setForgotMsg("Kata sandi berhasil direset. Silakan masuk dengan kata sandi baru.");
+    setForgotNew("");
+    setForgotConfirm("");
+    setForgotKey("");
+  }
+
   const inputClasses =
     "w-full rounded-lg border border-line bg-paper text-ink px-3.5 py-2.5 text-sm focus:outline-none focus:ring-1.5 focus:ring-rust transition-colors";
   const labelClasses = "block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider";
@@ -149,6 +270,40 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
                 </p>
               )}
             </form>
+
+            {!forgotMode ? (
+              <button
+                type="button"
+                onClick={() => { setForgotMode(true); setForgotError(""); setForgotMsg(""); }}
+                className="mt-3 w-full text-center text-xs text-rust hover:underline"
+              >
+                Lupa kata sandi?
+              </button>
+            ) : (
+              <form onSubmit={forgotReset} className="mt-3 space-y-2 border-t border-line pt-3">
+                <p className="text-xs text-muted">Reset kata sandi lupa. Butuh kunci recovery (ADMIN_RESET_KEY).</p>
+                <label className={labelClasses}>
+                  Kata sandi baru (min. 6 karakter)
+                  <input type="password" required className={inputClasses} value={forgotNew} onChange={(e) => setForgotNew(e.target.value)} autoComplete="new-password" />
+                </label>
+                <label className={labelClasses}>
+                  Konfirmasi kata sandi baru
+                  <input type="password" required className={inputClasses} value={forgotConfirm} onChange={(e) => setForgotConfirm(e.target.value)} autoComplete="new-password" />
+                </label>
+                <label className={labelClasses}>
+                  Kunci recovery (ADMIN_RESET_KEY)
+                  <input type="text" required className={inputClasses} value={forgotKey} onChange={(e) => setForgotKey(e.target.value)} placeholder="Isi ADMIN_RESET_KEY" />
+                </label>
+                <button type="submit" disabled={forgotLoading} className="button w-full">
+                  {forgotLoading ? "Memproses…" : "Reset kata sandi"}
+                </button>
+                {forgotError && <p className="text-xs text-rust bg-rust/10 rounded-lg p-2" role="alert">{forgotError}</p>}
+                {forgotMsg && <p className="text-xs text-teal bg-teal/10 rounded-lg p-2">{forgotMsg}</p>}
+                <button type="button" onClick={() => { setForgotMode(false); setForgotError(""); setForgotMsg(""); }} className="w-full text-center text-xs text-muted hover:underline">
+                  Batal
+                </button>
+              </form>
+            )}
           </div>
           <p className="text-center text-xs text-muted">
             Kembali ke{" "}
@@ -216,6 +371,62 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
                 </button>
               </div>
             </div>
+
+            <div className="card">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="w-7 h-7 rounded-full border border-line flex items-center justify-center text-xs font-bold">🔑</span>
+                <h3 className="text-sm font-semibold text-ink">Kata Sandi</h3>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <button
+                    onClick={revealPassword}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border border-line text-ink hover:bg-line transition-colors"
+                  >
+                    {showPassword && shownPassword ? "Sembunyikan password" : "Lihat password"}
+                  </button>
+                  {showPassword && (
+                    <div className="mt-2 rounded-lg border border-line bg-paper p-2.5">
+                      {shownPassword ? (
+                        <code className="text-sm break-all select-all">{shownPassword}</code>
+                      ) : (
+                        <span className="text-xs text-muted">Memuat…</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <form onSubmit={resetPassword} className="space-y-2 pt-2 border-t border-line">
+                  <p className="text-[11px] text-muted">Reset kata sandi untuk lupa kata sandi atau mengganti.</p>
+                  {!forgotPw && (
+                    <label className={labelClasses}>
+                      Kata sandi saat ini
+                      <input type="password" className={inputClasses} value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} autoComplete="current-password" />
+                    </label>
+                  )}
+                  <label className={`${labelClasses} normal-case tracking-normal font-normal`}>
+                    <span className="flex items-center gap-2 normal-case tracking-normal">
+                      <input type="checkbox" checked={forgotPw} onChange={(e) => setForgotPw(e.target.checked)} />
+                      Saya lupa kata sandi (lewati kata sandi saat ini)
+                    </span>
+                  </label>
+                  <label className={labelClasses}>
+                    Kata sandi baru (min. 6 karakter)
+                    <input type="password" required minLength={6} className={inputClasses} value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="new-password" />
+                  </label>
+                  <label className={labelClasses}>
+                    Konfirmasi kata sandi baru
+                    <input type="password" required className={inputClasses} value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} autoComplete="new-password" />
+                  </label>
+                  <button type="submit" disabled={pwLoading} className="button w-full">
+                    {pwLoading ? "Memproses…" : "Reset kata sandi"}
+                  </button>
+                  {pwError && <p className="text-xs text-rust bg-rust/10 rounded-lg p-2" role="alert">{pwError}</p>}
+                  {pwMsg && <p className="text-xs text-teal bg-teal/10 rounded-lg p-2">{pwMsg}</p>}
+                </form>
+              </div>
+            </div>
           </div>
 
           <div className="lg:w-2/3 flex-1 space-y-6">
@@ -254,8 +465,39 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
                     <input {...field("tagline")} className={inputClasses} placeholder="Sebuah cerita tentang…" />
                   </div>
                   <div>
-                    <label className={labelClasses}>Nama file sampul (di /covers, opsional)</label>
-                    <input {...field("cover")} className={inputClasses} placeholder="kopi-pukul-lima.svg" />
+                    <label className={labelClasses}>Sampul novel</label>
+                    <div className="flex flex-col sm:flex-row gap-3 items-start">
+                      <div className="flex-1 w-full">
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                          onChange={uploadCover}
+                          disabled={uploading}
+                          className="w-full text-xs text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-2 file:text-ink file:cursor-pointer disabled:opacity-60"
+                          data-testid="novel-cover-input"
+                        />
+                        <p className="mt-1.5 text-[11px] text-muted">PNG/JPG/WebP/GIF/SVG, maksimal 5MB. Tersimpan otomatis di /covers.</p>
+                        {uploading && <p className="mt-1.5 text-xs text-muted">Mengunggah…</p>}
+                        {coverError && <p className="mt-1.5 text-xs text-rust">{coverError}</p>}
+                      </div>
+                      <div className="shrink-0">
+                        {novelForm.cover ? (
+                          <div className="relative">
+                            <img src={`/covers/${novelForm.cover}`} alt="Pratinjau sampul" className="h-24 w-16 object-contain bg-paper-deep rounded-md border border-line" />
+                            <button
+                              type="button"
+                              onClick={() => setNovelForm({ ...novelForm, cover: "" })}
+                              className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rust text-paper text-xs leading-none"
+                              title="Hapus sampul"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="h-24 w-16 rounded-md border border-dashed border-line flex items-center justify-center text-[10px] text-muted">Preview</div>
+                        )}
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <label className={labelClasses}>Sinopsis</label>

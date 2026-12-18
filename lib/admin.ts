@@ -27,6 +27,25 @@ export type DailyInput = {
 
 export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "admin123";
 
+// Kata sandi efektif: prioritas file penyimpan (set via fitur reset), fallback ke env.
+const PASSWORD_FILE = path.join(process.cwd(), ".admin-password");
+
+export function getAdminPassword(): string {
+  try {
+    if (fs.existsSync(PASSWORD_FILE)) {
+      const stored = fs.readFileSync(PASSWORD_FILE, "utf8").trim();
+      if (stored) return stored;
+    }
+  } catch {
+    /* fallback ke env */
+  }
+  return ADMIN_PASSWORD;
+}
+
+export function setAdminPassword(next: string): void {
+  fs.writeFileSync(PASSWORD_FILE, next + "\n", "utf8");
+}
+
 export function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -38,7 +57,7 @@ export function slugify(text: string): string {
 
 export function isAuthed(request: Request): boolean {
   const token = request.headers.get("x-admin-token") ?? "";
-  const expected = crypto.createHash("sha256").update(ADMIN_PASSWORD).digest("hex").slice(0, 32);
+  const expected = crypto.createHash("sha256").update(getAdminPassword()).digest("hex").slice(0, 32);
   return token === expected;
 }
 
@@ -47,7 +66,7 @@ export function computeToken(password: string): string {
 }
 
 export function checkPassword(password: string): boolean {
-  return password === ADMIN_PASSWORD;
+  return password === getAdminPassword();
 }
 
 export function deleteFile(kind: "novel" | "tulisan", slug: string): boolean {

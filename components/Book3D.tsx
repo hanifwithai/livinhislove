@@ -11,8 +11,16 @@ type Props = {
 
 /** Buku 3D murni CSS: sampul, punggung, dan halaman. Ringan dan tanpa JavaScript. */
 export default function Book3D({ title, author, color, cover, size = "sm" }: Props) {
-  const coverStyle = cover
-    ? ({ backgroundImage: `url(${imageUrl(cover)})` } as CSSProperties)
+  const coverStyle: CSSProperties | undefined = cover
+    ? {
+        backgroundImage: `url(${imageUrl(cover)})`,
+        // Tampilkan sampul utuh (tak terpotong), di tengah, atas warna buku.
+        backgroundSize: "contain",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        backgroundColor: color,
+        padding: 0,
+      }
     : undefined;
 
   return (
