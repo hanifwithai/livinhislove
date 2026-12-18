@@ -1,0 +1,45 @@
+import Link from "next/link";
+import NovelCard from "@/components/NovelCard";
+import DailyList from "@/components/DailyList";
+import { getDaily, getNovels } from "@/lib/content";
+import NewsletterForm from "@/components/NewsletterForm";
+
+export default function Dashboard() {
+  const novels = getNovels();
+  const daily = getDaily().slice(0, 5);
+
+  return (
+    <main data-testid="home-page">
+      <section className="hero">
+        <p className="eyebrow">Jurnal kreatif · 2026</p>
+        <h1>Cerita yang<br /><em>tinggal lebih lama.</em></h1>
+        <p className="muted">Ruang kecil untuk novel, catatan harian, dan percakapan yang belum selesai. Ditulis pelan-pelan, dibaca dengan tenang.</p>
+        <Link href="/novel" className="button" data-testid="hero-browse-button">Jelajahi novel ↗</Link>
+      </section>
+
+      <section>
+        <div className="sec-head" data-testid="featured-novels-section">
+          <h2>Novel terbit</h2>
+          <Link href="/novel">Lihat semua →</Link>
+        </div>
+        <div className="shelf">
+          {novels.map((n) => (
+            <NovelCard key={n.slug} novel={n} />
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <div className="sec-head" data-testid="latest-writing-section">
+          <h2>Tulisan terbaru</h2>
+          <Link href="/tulisan">Semua tulisan →</Link>
+        </div>
+        <DailyList posts={daily} />
+      </section>
+      <section className="newsletter-card" data-testid="newsletter-card">
+        <div><p className="eyebrow">Surat kecil, sesekali</p><h2>Temani halaman<br /><em>berikutnya.</em></h2></div>
+        <div><p className="muted">Dapatkan catatan baru dan kabar tentang karya yang sedang tumbuh.</p><NewsletterForm /></div>
+      </section>
+    </main>
+  );
+}

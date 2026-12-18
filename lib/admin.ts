@@ -1,0 +1,102 @@
+import fs from "fs";
+import path from "path";
+import crypto from "crypto";
+import matter from "gray-matter";
+
+const ROOT = path.join(process.cwd(), "content");
+
+export type NovelInput = {
+  slug: string;
+  title: string;
+  author: string;
+  year: number;
+  color: string;
+  tagline: string;
+  synopsis: string;
+  cover?: string;
+  body: string; // markdown cerita di balik novel
+};
+
+export type DailyInput = {
+  slug: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  excerpt: string;
+  body: string;
+};
+
+export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "admin123";
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .slice(0, 80);
+}
+
+export function isAuthed(request: Request): boolean {
+  const token = request.headers.get("x-admin-token") ?? "";
+  const expected = crypto.createHash("sha256").update(ADMIN_PASSWORD).digest("hex").slice(0, 32);
+  return token === expected;
+}
+
+export function computeToken(password: string): string {
+  return crypto.createHash("sha256").update(password).digest("hex").slice(0, 32);
+}
+
+export function checkPassword(password: string): boolean {
+  return password === ADMIN_PASSWORD;
+}
+
+export function deleteFile(kind: "novel" | "tulisan", slug: string): boolean {
+  const file = path.join(ROOT, kind, `${slug}.md`);
+  if (!file.startsWith(ROOT) || !fs.existsSync(file)) return false;
+  fs.unlinkSync(file);
+  return true;
+}
+
+export function writeNovel(input: NovelInput) {
+  const dir = path.join(ROOT, "novel");
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, `${input.slug}.md`);
+  if (!file.startsWith(dir)) throw new Error("Slug tidak valid");
+  const frontmatter: Record<string, string | number> = {
+    title: input.title,
+    author: input.author,
+    year: input.year,
+    color: input.color,
+    tagline: input.tagline,
+    synopsis: input.synopsis,
+  };
+  if (input.cover) frontmatter.cover = input.cover;
+  const fm = matter.stringify(input.body, frontmatter);
+  fs.writeFileSync(file, fm);
+}
+
+export function writeDaily(input: DailyInput) {
+  const dir = path.join(ROOT, "tulisan");
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, `${input.slug}.md`);
+  if (!file.startsWith(dir)) throw new Error("Slug tidak valid");
+  const fm = matter.stringify(input.body, {
+    title: input.title,
+    date: input.date,
+    excerpt: input.excerpt,
+  });
+  fs.writeFileSync(file, fm);
+}
+
+// Ambil markdown mentah (body saja) untuk form edit
+export function readNovelBody(slug: string): string | undefined {
+  const file = path.join(ROOT, "novel", `${slug}.md`);
+  if (!fs.existsSync(file)) return undefined;
+  return matter(fs.readFileSync(file, "utf8")).content;
+}
+
+export function readDailyBody(slug: string): string | undefined {
+  const file = path.join(ROOT, "tulisan", `${slug}.md`);
+  if (!fs.existsSync(file)) return undefined;
+  return matter(fs.readFileSync(file, "utf8")).content;
+}
