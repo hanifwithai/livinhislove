@@ -34,3 +34,4 @@ Isi `NEXT_PUBLIC_R2_PUBLIC_URL` di `.env.local` (lihat `.env.example`). Jika kos
 Push ke GitHub, lalu import repo di Vercel. Isi environment variable dari `.env.example`.
 # livinhislove
 # livinhislove
+# livinhislove
