@@ -3,6 +3,7 @@ import NovelCard from "@/components/NovelCard";
 import DailyList from "@/components/DailyList";
 import { getDaily, getNovels } from "@/lib/content";
 import NewsletterForm from "@/components/NewsletterForm";
+import OrbitHero from "@/components/ui/orbit-cards-hero";
 
 export default function Dashboard() {
   const novels = getNovels();
@@ -10,11 +11,17 @@ export default function Dashboard() {
 
   return (
     <main data-testid="home-page">
-      <section className="hero">
-        <p className="eyebrow">Jurnal kreatif · 2026</p>
-        <h1>Cerita yang<br /><em>tinggal lebih lama.</em></h1>
-        <p className="muted">Ruang kecil untuk novel, catatan harian, dan percakapan yang belum selesai. Ditulis pelan-pelan, dibaca dengan tenang.</p>
-        <Link href="/novel" className="button" data-testid="hero-browse-button">Jelajahi novel ↗</Link>
+      <section className="hero-embed">
+        <OrbitHero
+          brand="NAURA"
+          titleLine1="Cerita yang"
+          titleLine2="tinggal lebih lama."
+          subtitle="Ruang kecil untuk novel, catatan harian, dan percakapan yang belum selesai."
+          primaryCta="Jelajahi novel"
+          secondaryCta="Tonton video"
+          image="/profile.jpg"
+          imageAlt="Cover Daftar Ibu yang Hebat"
+        />
       </section>
 
       <section>
