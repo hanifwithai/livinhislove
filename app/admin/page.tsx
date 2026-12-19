@@ -1,6 +1,6 @@
 import Link from "next/link";
 import AdminPanel from "@/components/AdminPanel";
-import { getNovels, getDaily } from "@/lib/content";
+import { getNovels, getDaily } from "@/lib/content.server";
 
 export const dynamic = "force-dynamic";
 

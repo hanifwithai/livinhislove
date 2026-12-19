@@ -1,5 +1,5 @@
 ---
-title: Daftar ibu yang Hebat
+title: Daftar Ibu yang Hebat
 author: Mohammad Hanifudin Fuadi
 year: 2026
 color: '-'
@@ -36,7 +36,10 @@ synopsis: >-
 
 
   Jangan lupakan dirimu sendiri.
-cover: mxsvp8tc-2bef8ce4.jpg
+cover: mxuffhb1-a4404255.png
+coverFront: mxufglst-87507466.png
+coverSpine: Daftar Ibu yang Hebat/mxu7szr3-9173b441.png
+coverBack: mxufgtem-490c0119.png
 ---
 Novel ini lahir dari pertanyaan yang lama disimpan penulisnya: apa yang harus dilakukan seseorang ketika ia sudah menunggu terlalu lama, dan orang yang ditunggunya tidak juga kembali? Pertanyaan itu terasa sederhana, tetapi menyimpan rasa berantakan yang dikenal banyak orang dewasa, yaitu ketika hidup terus berjalan sementara hati masih tertinggal di masa kecil.
 

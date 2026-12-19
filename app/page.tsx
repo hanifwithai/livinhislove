@@ -1,7 +1,7 @@
 import Link from "next/link";
 import NovelCard from "@/components/NovelCard";
 import DailyList from "@/components/DailyList";
-import { getDaily, getNovels } from "@/lib/content";
+import { getDaily, getNovels } from "@/lib/content.server";
 import NewsletterForm from "@/components/NewsletterForm";
 import OrbitHero from "@/components/ui/orbit-cards-hero";
 

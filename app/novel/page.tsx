@@ -1,5 +1,5 @@
 import NovelCard from "@/components/NovelCard";
-import { getNovels } from "@/lib/content";
+import { getNovels } from "@/lib/content.server";
 
 export default function NovelTerbit() {
   return (

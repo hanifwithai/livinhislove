@@ -1,5 +1,5 @@
 import DailyList from "@/components/DailyList";
-import { getDaily } from "@/lib/content";
+import { getDaily } from "@/lib/content.server";
 
 export default function TulisanHarian() {
   const posts = getDaily();

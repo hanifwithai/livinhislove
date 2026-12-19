@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDaily, getDailyPost } from "@/lib/content";
+import { getDaily, getDailyPost } from "@/lib/content.server";
 import ReadingMode from "@/components/ReadingMode";
 
 export function generateStaticParams() {

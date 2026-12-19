@@ -33,7 +33,7 @@ const CSS2 = `
 .oh .app{left:1224px;top:26px;width:133px;height:38px;border-radius:19px;background:#151515;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13.5px;font-weight:500}
 
 /* headline */
-.oh .h1{left:0;right:0;top:96px;text-align:center;color:#121212}
+.oh .h1{left:0;right:0;top:26px;text-align:center;color:#121212}
 .oh .h1 .l1{display:block;font-weight:500;font-size:101.8px;line-height:88px;letter-spacing:-.077em}
 .oh .h1 .l2{display:block;font-style:italic;font-weight:400;font-size:98.4px;line-height:88px;letter-spacing:-.072em}
 .oh .sub{left:0;right:0;top:300px;text-align:center;font-size:16.5px;line-height:21.5px;color:#8b8a87;letter-spacing:-.01em;font-family:ui-sans-serif,system-ui,sans-serif}

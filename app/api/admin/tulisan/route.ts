@@ -1,5 +1,6 @@
 import { isAuthed, slugify, writeDaily, deleteFile, readDailyBody, DailyInput } from "@/lib/admin";
-import { getDailyPost } from "@/lib/content";
+import { getDailyPost } from "@/lib/content.server";
+import { notifySubscribers } from "@/lib/notify";
 
 export async function GET(request: Request) {
   if (!isAuthed(request)) return Response.json({ error: "Tidak diizinkan." }, { status: 401 });
@@ -31,6 +32,8 @@ export async function POST(request: Request) {
   try {
     const input = parse(raw);
     writeDaily(input);
+    // Best-effort: notify subscribers about the latest writing.
+    await notifySubscribers({ title: input.title, category: "tulisan", link: `/tulisan/${input.slug}`, excerpt: input.excerpt });
     return Response.json({ ok: true, slug: input.slug });
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 422 });

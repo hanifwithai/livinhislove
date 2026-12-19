@@ -14,6 +14,9 @@ export type NovelInput = {
   tagline: string;
   synopsis: string;
   cover?: string;
+  coverFront?: string;
+  coverSpine?: string;
+  coverBack?: string;
   body: string; // markdown cerita di balik novel
 };
 
@@ -90,6 +93,9 @@ export function writeNovel(input: NovelInput) {
     synopsis: input.synopsis,
   };
   if (input.cover) frontmatter.cover = input.cover;
+  if (input.coverFront) frontmatter.coverFront = input.coverFront;
+  if (input.coverSpine) frontmatter.coverSpine = input.coverSpine;
+  if (input.coverBack) frontmatter.coverBack = input.coverBack;
   const fm = matter.stringify(input.body, frontmatter);
   fs.writeFileSync(file, fm);
 }

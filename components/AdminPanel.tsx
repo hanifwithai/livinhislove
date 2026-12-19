@@ -15,6 +15,9 @@ const novelDefaults = {
   tagline: "",
   synopsis: "",
   cover: "",
+  coverFront: "",
+  coverSpine: "",
+  coverBack: "",
   body: "",
 };
 const dailyDefaults = {
@@ -56,6 +59,12 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
 
   const [uploading, setUploading] = useState(false);
   const [coverError, setCoverError] = useState("");
+  const [uploadingFront, setUploadingFront] = useState(false);
+  const [uploadingSpine, setUploadingSpine] = useState(false);
+  const [uploadingBack, setUploadingBack] = useState(false);
+  const [coverErrorFront, setCoverErrorFront] = useState("");
+  const [coverErrorSpine, setCoverErrorSpine] = useState("");
+  const [coverErrorBack, setCoverErrorBack] = useState("");
 
   useEffect(() => {
     const t = sessionStorage.getItem("admin-token");
@@ -201,6 +210,37 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
       setCoverError((err as Error).message || "Upload gagal");
     } finally {
       setUploading(false);
+      e.target.value = "";
+    }
+  }
+
+  async function uploadCoverField(
+    e: React.ChangeEvent<HTMLInputElement>,
+    field: "coverFront" | "coverSpine" | "coverBack",
+    setUploadingState: (v: boolean) => void,
+    setErrorState: (v: string) => void
+  ) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingState(true);
+    setErrorState("");
+    setMessage("");
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        headers: { "x-admin-token": token ?? "" },
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Upload gagal");
+      setNovelForm((prev) => ({ ...prev, [field]: data.filename }));
+      setMessage(`Sampul ${field} diunggah: ${data.filename}`);
+    } catch (err) {
+      setErrorState((err as Error).message || "Upload gagal");
+    } finally {
+      setUploadingState(false);
       e.target.value = "";
     }
   }
@@ -498,6 +538,58 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
                         )}
                       </div>
                     </div>
+                  </div>
+                  <div>
+                    <label className={labelClasses}>Sampul 3D (Depan, Punggung, Belakang)</label>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      {[
+                        { key: "coverFront" as const, label: "Sampul Depan", setUp: setUploadingFront, setErr: setCoverErrorFront, err: coverErrorFront, up: uploadingFront },
+                        { key: "coverSpine" as const, label: "Sampul Punggung", setUp: setUploadingSpine, setErr: setCoverErrorSpine, err: coverErrorSpine, up: uploadingSpine },
+                        { key: "coverBack" as const, label: "Sampul Belakang", setUp: setUploadingBack, setErr: setCoverErrorBack, err: coverErrorBack, up: uploadingBack },
+                      ].map(({ key, label, setUp, setErr, err, up }) => (
+                        <div key={key} className="flex flex-col gap-2 items-start">
+                          <label className={labelClasses}>{label}</label>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                            onChange={(e) => uploadCoverField(e, key, setUp, setErr)}
+                            disabled={up}
+                            className="w-full text-xs text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-2 file:text-ink file:cursor-pointer disabled:opacity-60"
+                          />
+                          <p className="mt-1 text-[10px] text-muted">PNG/JPG/WebP/GIF/SVG, maks 5MB.</p>
+                          {up && <p className="mt-1 text-xs text-muted">Mengunggah…</p>}
+                          {err && <p className="mt-1 text-xs text-rust">{err}</p>}
+                          <div className="mt-1.5">
+                            {novelForm[key as keyof typeof novelForm] ? (
+                              <div className="relative">
+                                <img
+                                  src={`/covers/${novelForm[key as keyof typeof novelForm]}`}
+                                  alt={`Pratinjau ${label}`}
+                                  className="h-16 w-11 object-contain bg-paper-deep rounded-md border border-line"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setNovelForm({ ...novelForm, [key]: "" })
+                                  }
+                                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rust text-paper text-xs leading-none"
+                                  title={`Hapus ${label.toLowerCase()}`}
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="h-16 w-11 rounded-md border border-dashed border-line flex items-center justify-center text-[9px] text-muted">
+                                Preview
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-[10px] text-muted">
+                      Tiga sampul akan digabung menjadi buku 3D yang berputar 360° di halaman novel.
+                    </p>
                   </div>
                   <div>
                     <label className={labelClasses}>Sinopsis</label>
