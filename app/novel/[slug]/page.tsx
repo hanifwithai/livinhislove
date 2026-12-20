@@ -60,7 +60,7 @@ export default async function NovelDetail({ params }: { params: Promise<{ slug: 
 
       {slug === "daftar-ibu-yang-hebat" && (
         <audio autoPlay loop className="fixed bottom-4 right-4 z-50">
-          <source src="/The%2099%20Names_spotdown.org.mp3" type="audio/mpeg" />
+          <source src="/Audio/Koi%20no%20Tsuzuki%20-%20%E8%88%9F%E6%B4%A5%E7%9C%9F%E7%BF%94.mp3" type="audio/mpeg" />
         </audio>
       )}
     </main>
