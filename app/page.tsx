@@ -47,6 +47,10 @@ export default function Dashboard() {
         <div><p className="eyebrow">Surat kecil, sesekali</p><h2>Temani halaman<br /><em>berikutnya.</em></h2></div>
         <div><p className="muted">Dapatkan catatan baru dan kabar tentang karya yang sedang tumbuh.</p><NewsletterForm /></div>
       </section>
+
+      <audio autoPlay loop className="fixed bottom-4 right-4 z-50">
+        <source src="/Rahman%20Ya%20Rahman%20-%20Relaxing%20Version%20-%20Salahuddin%20Sakib.mp3" type="audio/mpeg" />
+      </audio>
     </main>
   );
 }

@@ -57,6 +57,12 @@ export default async function NovelDetail({ params }: { params: Promise<{ slug: 
       <div className="container">
         <Link href="/novel" className="button-outline my-16">← Kembali ke rak buku</Link>
       </div>
+
+      {slug === "daftar-ibu-yang-hebat" && (
+        <audio autoPlay loop className="fixed bottom-4 right-4 z-50">
+          <source src="/The%2099%20Names_spotdown.org.mp3" type="audio/mpeg" />
+        </audio>
+      )}
     </main>
   );
 }
