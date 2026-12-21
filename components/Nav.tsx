@@ -106,14 +106,19 @@ export default function Nav() {
           onClick={() => router.push("/")}
         >
           <span className="inline-flex items-center justify-center shrink-0 h-[42px] w-[42px]">
-            <Image
-              src="/logo web.png"
-              alt="Aksara Kasih"
-              width={32}
-              height={32}
-              className="h-[42px] w-[42px]"
-              style={{ objectFit: "contain", filter: "invert(1) brightness(1.6)" }}
-            />
+          <Image
+            src="/logo web.png"
+            alt="Aksara Kasih"
+            width={32}
+            height={32}
+            className="h-[42px] w-[42px]"
+            style={{
+              objectFit: "contain",
+              // Hero: logo putih agar kelihatan di atas topbar cokelat.
+              // 5 section konten: logo hitam agar kelihatan di atas topbar lavender-ke-putih.
+              filter: isHero ? "invert(1) brightness(1.6)" : "invert(0) brightness(1)",
+            }}
+          />
           </span>
           <span className={`font-bold text-[17px] select-none -ml-1 ${isHero ? "text-[#fff4e8]" : "text-[#2a1a12]"}`}>
             AksaraKasih

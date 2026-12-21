@@ -13,7 +13,7 @@ export default async function DailyDetail({ params }: { params: Promise<{ slug: 
   if (!post) notFound();
 
   return (
-    <main className="reading" data-testid="writing-detail-page">
+    <main className="reading writing" data-testid="writing-detail-page">
       <section className="section">
         <div className="container">
           <p className="muted text-xs uppercase tracking-wider mb-3">{post.date}</p>

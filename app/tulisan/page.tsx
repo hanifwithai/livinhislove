@@ -4,7 +4,7 @@ import { getDaily } from "@/lib/content.server";
 export default function TulisanHarian() {
   const posts = getDaily();
   return (
-    <main className="reading" data-testid="writing-page">
+    <main className="reading writing" data-testid="writing-page">
       <section className="section pb-0">
         <div className="container">
           <p className="eyebrow">Diperbarui setiap hari</p>

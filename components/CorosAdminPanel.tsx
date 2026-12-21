@@ -83,8 +83,7 @@ export default function CorosAdminPanel({ token }: { token: string }) {
     if (s === "connected") {
       const total = sp.get("total");
       setMsg(
-        `COROS berhasil terhubung. ${sp.get("synced") ? `${sp.get("synced")} aktivitas lari tersinkron.` : ""}${
-          total ? ` Total riwayat tersimpan: ${total}.` : ""
+        `COROS berhasil terhubung. ${sp.get("synced") ? `${sp.get("synced")} aktivitas lari tersinkron.` : ""}${total ? ` Total riwayat tersimpan: ${total}.` : ""
         }${sp.get("reason") ? ` Catatan: ${sp.get("reason")}` : ""}`
       );
     } else if (s === "error") {

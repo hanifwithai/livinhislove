@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import StravaAdminPanel from "@/components/StravaAdminPanel";
 import CorosAdminPanel from "@/components/CorosAdminPanel";
+import ProjectGalleryPanel from "@/components/ProjectGalleryPanel";
 
 type Kind = "novel" | "tulisan";
 
@@ -383,6 +384,8 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
             <StravaAdminPanel token={token} />
 
             <CorosAdminPanel token={token} />
+
+            <ProjectGalleryPanel token={token} />
 
             <div className="card">
               <div className="flex items-center justify-between mb-3">
