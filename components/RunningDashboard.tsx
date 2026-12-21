@@ -99,6 +99,41 @@ export default function RunningDashboard({
 
   return (
     <div className="rjd" data-testid="running-dashboard">
+      <section className="rjd-card" aria-label="race-predictor">
+        <div className="rjd-card-head">
+          <div>
+            <p className="rjd-eyebrow" style={{ color: BLUE }}>
+              COROS EvoLab
+            </p>
+            <h2 className="rjd-title">race-predictor</h2>
+          </div>
+          <span className="rjd-updated">
+            {fitness?.updatedAt ? `EvoLab update ${fmtShortDate(fitness.updatedAt)}` : "Race predictions"}
+          </span>
+        </div>
+
+        {preds.length > 0 ? (
+          <div className="rjd-race-table">
+            <div className="rjd-race-head">
+              <span>Distance</span>
+              <span>Record</span>
+              <span>Average Pace</span>
+            </div>
+            {preds.map((p) => (
+              <div className="rjd-race-row" key={p.label}>
+                <span className="rjd-race-dist">{p.label}</span>
+                <span className="rjd-race-time">{fmtDurClock(p.seconds)}</span>
+                <span className="rjd-race-pace">{fmtPace(p.seconds / p.distanceKm)} /km</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="rjd-empty">
+            Prediksi race belum tersedia. Sinkronkan akun COROS untuk mengambil data EvoLab.
+          </p>
+        )}
+      </section>
+
       {/* ---------- 1. Running Fitness ---------- */}
       <section className="rjd-card" aria-label="Running Fitness">
         <div className="rjd-card-head">
@@ -132,18 +167,6 @@ export default function RunningDashboard({
               <LoadChip label="Long-term load (6 minggu)" value={fitness.longTermLoad ?? "—"} />
               <LoadChip label="Load ratio" value={fitness.loadRatio !== undefined ? fitness.loadRatio.toFixed(2) : "—"} />
             </div>
-
-            {preds.length > 0 && (
-              <div className="rjd-preds" aria-label="Race predictions">
-                {preds.map((p) => (
-                  <div className="rjd-pred" key={p.label}>
-                    <span className="rjd-pred-label">{p.label}</span>
-                    <span className="rjd-pred-val">{fmtDurClock(p.seconds)}</span>
-                    <span className="rjd-pred-pace">{fmtPace(p.seconds / p.distanceKm)} /km</span>
-                  </div>
-                ))}
-              </div>
-            )}
           </>
         )}
       </section>

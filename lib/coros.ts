@@ -866,6 +866,215 @@ export async function fetchCorosFitness(): Promise<CorosFitness | null> {
   return fitness;
 }
 
+export type CorosPersonalRecord = {
+  key: string;
+  label: string;
+  distanceKm?: number;
+  distanceMeters?: number;
+  seconds?: number;
+  paceSecPerKm?: number;
+  date: string;
+  activityId?: string;
+  elevationMeters?: number;
+  enriched?: boolean;
+};
+
+export type CorosPersonalRecordsFile = {
+  updatedAt: string | null;
+  records: CorosPersonalRecord[];
+};
+
+const PERSONAL_RECORDS_FILE = path.join(DATA_DIR, "personal-records.json");
+
+const PERSONAL_RECORD_ORDER: Record<string, number> = {
+  "biggest-climb": 0,
+  "longest-run": 1,
+  "1km": 2,
+  "3km": 3,
+  "5km": 4,
+  "10km": 5,
+  "half-marathon": 6,
+  "marathon": 7,
+};
+
+function personalRecordKey(label: string): string | null {
+  const l = label.toLowerCase().replace(/\s+/g, " ").trim();
+  if (/^1\s*km$/.test(l)) return "1km";
+  if (/^3\s*km$/.test(l)) return "3km";
+  if (/^5\s*km$/.test(l)) return "5km";
+  if (/^10\s*km$/.test(l)) return "10km";
+  if (/^half\s*marathon$/.test(l)) return "half-marathon";
+  if (/^marathon$/.test(l)) return "marathon";
+  if (/^longest\s*run$/.test(l)) return "longest-run";
+  if (/^biggest\s*climb$/.test(l)) return "biggest-climb";
+  return null;
+}
+
+function personalRecordLabel(key: string): string {
+  switch (key) {
+    case "1km":
+      return "1 km";
+    case "3km":
+      return "3 km";
+    case "5km":
+      return "5 km";
+    case "10km":
+      return "10 km";
+    case "half-marathon":
+      return "Half Marathon";
+    case "marathon":
+      return "Marathon";
+    case "longest-run":
+      return "Longest Run";
+    case "biggest-climb":
+      return "Biggest Climb";
+    default:
+      return key;
+  }
+}
+
+export function parsePersonalRecordsText(text: string): CorosPersonalRecord[] {
+  const out: CorosPersonalRecord[] = [];
+  const timeRe = /^\s*(.+?):\s*(\d+:\d{2}(?::\d{2})?)\s*\((\d{4}-\d{2}-\d{2}),\s*activity\s+(\d+)\)\s*$/;
+  const distanceRe = /^\s*(.+?):\s*([\d.,]+\s*(?:km|m))\s*\((\d{4}-\d{2}-\d{2}),\s*activity\s+(\d+)\)\s*$/;
+
+  for (const line of text.split("\n")) {
+    const time = line.match(timeRe);
+    if (time) {
+      const key = personalRecordKey(time[1]);
+      if (!key) continue;
+      const seconds = parseClockToSec(time[2]);
+      if (seconds == null) continue;
+      const distanceKm = key === "half-marathon" ? 21.0975 : key === "marathon" ? 42.195 : Number(key.replace("km", ""));
+      out.push({
+        key,
+        label: personalRecordLabel(key),
+        seconds,
+        distanceKm,
+        paceSecPerKm: seconds / distanceKm,
+        date: time[3],
+        activityId: time[4],
+      });
+      continue;
+    }
+
+    const distance = line.match(distanceRe);
+    if (!distance) continue;
+    const key = personalRecordKey(distance[1]);
+    if (!key) continue;
+    const isMeters = /\bm$/i.test(distance[2]);
+    const value = Number(distance[2].replace(",", ".").replace(/\s*(?:km|m)$/i, ""));
+    if (!Number.isFinite(value)) continue;
+    out.push({
+      key,
+      label: personalRecordLabel(key),
+      date: distance[3],
+      activityId: distance[4],
+      ...(isMeters ? { distanceMeters: value, elevationMeters: value } : { distanceKm: value }),
+    });
+  }
+
+  return out.sort((a, b) => (PERSONAL_RECORD_ORDER[a.key] ?? 99) - (PERSONAL_RECORD_ORDER[b.key] ?? 99));
+}
+
+export async function fetchCorosPersonalRecordBase(): Promise<CorosPersonalRecord[]> {
+  const res = await callCorosTool("queryPersonalRecords", { sport: "run" });
+  const text = typeof res === "string" ? res : JSON.stringify(res ?? "");
+  return parsePersonalRecordsText(text);
+}
+
+async function enrichCorosPersonalRecords(
+  base: CorosPersonalRecord[],
+  previous: CorosPersonalRecord[]
+): Promise<CorosPersonalRecord[]> {
+  const prevByKey = new Map(previous.map((r) => [r.key, r]));
+  const out: CorosPersonalRecord[] = [];
+
+  for (const rec of base) {
+    const prev = prevByKey.get(rec.key);
+    const cached =
+      prev &&
+      prev.activityId === rec.activityId &&
+      prev.date === rec.date &&
+      prev.seconds === rec.seconds &&
+      prev.distanceKm === rec.distanceKm &&
+      prev.distanceMeters === rec.distanceMeters &&
+      prev.elevationMeters != null;
+
+    if (cached) {
+      out.push({
+        ...rec,
+        paceSecPerKm: rec.paceSecPerKm ?? prev.paceSecPerKm,
+        elevationMeters: prev.elevationMeters,
+        enriched: true,
+      });
+      continue;
+    }
+
+    const next: CorosPersonalRecord = { ...rec };
+    if (rec.activityId) {
+      const summary = await fetchCorosActivitySummary(rec.activityId, 100);
+      if (summary) {
+        next.elevationMeters = summary.elevationGainMeters ?? rec.elevationMeters;
+        if (rec.seconds == null && summary.averagePaceSecPerKm != null) {
+          next.paceSecPerKm = summary.averagePaceSecPerKm;
+        }
+        next.enriched = true;
+      }
+    }
+    if (next.seconds != null && next.distanceKm != null) {
+      next.paceSecPerKm = next.seconds / next.distanceKm;
+    }
+    out.push(next);
+  }
+
+  return out;
+}
+
+export function readCorosPersonalRecords(): CorosPersonalRecordsFile {
+  try {
+    if (!fs.existsSync(PERSONAL_RECORDS_FILE)) return { updatedAt: null, records: [] };
+    const parsed = JSON.parse(fs.readFileSync(PERSONAL_RECORDS_FILE, "utf8")) as Partial<CorosPersonalRecordsFile>;
+    return {
+      updatedAt: parsed.updatedAt ?? null,
+      records: Array.isArray(parsed.records) ? parsed.records : [],
+    };
+  } catch {
+    return { updatedAt: null, records: [] };
+  }
+}
+
+function writeCorosPersonalRecords(file: CorosPersonalRecordsFile) {
+  writeJsonAtomic(PERSONAL_RECORDS_FILE, file);
+}
+
+export async function syncCorosPersonalRecords(): Promise<{
+  ok: boolean;
+  count: number;
+  total: number;
+  updatedAt?: string;
+  error?: string;
+}> {
+  try {
+    const base = await fetchCorosPersonalRecordBase();
+    if (base.length === 0) {
+      return { ok: false, count: 0, total: 0, error: "Tidak ada personal records COROS." };
+    }
+    const previous = readCorosPersonalRecords();
+    const records = await enrichCorosPersonalRecords(base, previous.records);
+    const file: CorosPersonalRecordsFile = { updatedAt: new Date().toISOString(), records };
+    writeCorosPersonalRecords(file);
+    return { ok: true, count: base.length, total: records.length, updatedAt: file.updatedAt ?? undefined };
+  } catch (e) {
+    return {
+      ok: false,
+      count: 0,
+      total: readCorosPersonalRecords().records.length,
+      error: e instanceof Error ? e.message : "Gagal mengambil personal records COROS.",
+    };
+  }
+}
+
 /* ---------- pengambilan daftar aktivitas (semua riwayat, hanya Run) ---------- */
 
 /**
@@ -1017,6 +1226,7 @@ async function runCorosSync(): Promise<CorosSyncResult> {
 
   const activities = [...byId.values()].sort((a, b) => b.startDate.localeCompare(a.startDate));
   const fitness = await fetchCorosFitness().catch(() => existing.fitness ?? null);
+  await syncCorosPersonalRecords().catch(() => null);
 
   writeCorosActivities({ activities, syncedAt: new Date().toISOString(), lastSyncError: null, fitness: fitness ?? existing.fitness });
   return { ok: true, count: records.length, total: activities.length };

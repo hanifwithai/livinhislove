@@ -3,10 +3,13 @@ import {
   mergeRunRecords,
   readCorosActivities,
   readCorosAuth,
+  readCorosPersonalRecords,
+  syncCorosPersonalRecords,
   syncCorosRuns,
   type CorosFitness,
   type CorosSyncResult,
 } from "@/lib/coros";
+import { allTimeRecordsFromCoros, buildAllTimeRecords, type AllTimeRecord } from "@/lib/running-records";
 import { dashboardAnchorDate, buildRunningDashboard, type RunningDashboardData } from "@/lib/running-dashboard";
 import {
   readActivities,
@@ -44,6 +47,8 @@ export type RunningJourneyPayload = {
   dashboard: RunningDashboardData;
   /** data EvoLab/COROS Running Fitness (null bila belum tersedia) */
   fitness: CorosFitness | null;
+  allTimeRecords: AllTimeRecord[];
+  allTimeRecordsUpdatedAt: string | null;
 };
 
 function newest(a: string | null | undefined, b: string | null | undefined): string | null {
@@ -60,6 +65,9 @@ export function readRunningJourney(weekEndYmd?: string | null): RunningJourneyPa
 
   const activities = mergeRunRecords(stravaFile.activities, corosFile.activities);
   const fitness = corosFile.fitness ?? null;
+  const corosRecordsFile = readCorosPersonalRecords();
+  const corosRecords = allTimeRecordsFromCoros(corosRecordsFile.records);
+  const allTimeRecords = corosRecords.length > 0 ? corosRecords : buildAllTimeRecords(activities);
   const dashboard = buildRunningDashboard(activities, fitness, weekEndYmd ?? null);
   const stravaConnected = Boolean(stravaAuth);
   const corosConnected = Boolean(corosAuth);
@@ -91,14 +99,18 @@ export function readRunningJourney(weekEndYmd?: string | null): RunningJourneyPa
     },
     dashboard,
     fitness,
+    allTimeRecords,
+    allTimeRecordsUpdatedAt: corosRecordsFile.updatedAt ?? null,
   };
 }
 
 /**
- * Cache dianggap basi setelah 60 detik; saat basi, sinkronisasi sumber yang terhubung dijalankan.
- * "Real-time": polling halaman tiap 20 detik → paling lambat ~1 menit setelah aktivitas selesai di COROS.
+ * Cache dianggap basi setelah 30 detik; saat basi, sinkronisasi sumber yang terhubung dijalankan.
+ * Personal records dianggap basi setelah 20 detik. Halaman mempoll API tiap 15 detik,
+ * sehingga data diperbarui otomatis saat ada aktivitas baru.
  */
-const STALE_MS = 60_000;
+const STALE_MS = 30_000;
+const RECORDS_STALE_MS = 20_000;
 
 /** Tanggal acuan minggu berjalan untuk dashboard (hari ini, atau aktivitas terbaru bila lebih baru). */
 export function currentDashboardAnchor(payload?: RunningJourneyPayload): string {
@@ -118,11 +130,19 @@ export async function refreshRunningJourney(pagesForStrava: (hasData: boolean) =
   const isStale = (syncedAt?: string) => !syncedAt || Date.now() - new Date(syncedAt).getTime() > STALE_MS;
 
   const jobs: Promise<unknown>[] = [];
+  const corosRecordsFile = readCorosPersonalRecords();
+  const recordsStale =
+    !corosRecordsFile.updatedAt || Date.now() - new Date(corosRecordsFile.updatedAt).getTime() > RECORDS_STALE_MS;
+
   if (stravaAuth && isStale(stravaFile.syncedAt)) {
     jobs.push(syncStravaRuns(pagesForStrava(stravaFile.activities.length > 0)).catch(() => null));
   }
-  if (corosAuth && isStale(corosFile.syncedAt)) {
-    jobs.push(syncCorosRuns().catch(() => null));
+  if (corosAuth) {
+    if (isStale(corosFile.syncedAt)) {
+      jobs.push(syncCorosRuns().catch(() => null));
+    } else if (recordsStale) {
+      jobs.push(syncCorosPersonalRecords().catch(() => null));
+    }
   }
   if (jobs.length > 0) await Promise.all(jobs);
 }
@@ -132,6 +152,7 @@ export type CombinedSyncResult = {
   error?: string;
   strava?: SyncResult;
   coros?: CorosSyncResult;
+  records?: Awaited<ReturnType<typeof syncCorosPersonalRecords>>;
   total: number;
 };
 
@@ -143,12 +164,20 @@ export async function syncAllRunningJourney(): Promise<CombinedSyncResult> {
     stravaAuth ? syncStravaRuns(0).catch((e: unknown) => ({ ok: false, count: 0, total: 0, pages: 0, error: e instanceof Error ? e.message : "Sinkronisasi gagal." })) : Promise.resolve(undefined),
     corosAuth ? syncCorosRuns().catch((e: unknown) => ({ ok: false, count: 0, total: 0, error: e instanceof Error ? e.message : "Sinkronisasi gagal." })) : Promise.resolve(undefined),
   ]);
-  const errors = [strava?.ok === false ? strava.error : null, coros?.ok === false ? coros.error : null].filter(Boolean);
+  const records = corosAuth
+    ? await syncCorosPersonalRecords().catch((e: unknown) => ({ ok: false, count: 0, total: 0, error: e instanceof Error ? e.message : "Sinkronisasi personal records gagal." }))
+    : undefined;
+  const errors = [
+    strava?.ok === false ? strava.error : null,
+    coros?.ok === false ? coros.error : null,
+    records?.ok === false ? records.error : null,
+  ].filter(Boolean);
   return {
     ok: errors.length === 0,
     error: errors.length > 0 ? errors.join(" · ") : undefined,
     strava,
     coros,
+    records,
     total: readRunningJourney().activities.length,
   };
 }

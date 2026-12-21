@@ -4,7 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { RunRecord, RunSummary, StravaAthlete } from "@/lib/strava";
 import type { CorosFitness } from "@/lib/coros";
 import type { RunningDashboardData } from "@/lib/running-dashboard";
+import type { AllTimeRecord } from "@/lib/running-records";
 import RunningDashboard from "@/components/RunningDashboard";
+import AllTimeRecordsDashboard from "@/components/AllTimeRecordsDashboard";
 
 type SourceInfo = {
   connected: boolean;
@@ -23,6 +25,8 @@ type RunsPayload = {
   sources?: { strava: SourceInfo; coros: SourceInfo };
   dashboard?: RunningDashboardData;
   fitness?: CorosFitness | null;
+  allTimeRecords?: AllTimeRecord[];
+  allTimeRecordsUpdatedAt?: string | null;
 };
 
 /** Tambah n hari ke YYYY-MM-DD (aman untuk zona waktu lokal). */
@@ -117,7 +121,7 @@ function groupByDay(activities: RunRecord[]): DayGroup[] {
 
 export default function RunningJourneySection({
   initial,
-  refreshMs = 20_000,
+  refreshMs = 15_000,
 }: {
   initial: RunsPayload;
   refreshMs?: number;
@@ -241,7 +245,13 @@ export default function RunningJourneySection({
         </div>
       ) : null}
 
-      {!data.connected && activities.length === 0 ? (
+      <AllTimeRecordsDashboard
+        records={data.allTimeRecords ?? []}
+        updatedAt={data.allTimeRecordsUpdatedAt ?? null}
+        syncedAt={data.syncedAt}
+      />
+
+      {!data.connected && activities.length === 0 && (data.allTimeRecords ?? []).length === 0 ? (
         <div className="rj-empty">
           <p>
             RunningJourney belum terhubung ke akun Strava maupun COROS. Buka{" "}

@@ -36,6 +36,10 @@ export default function Nav() {
     return null;
   }, [pathname]);
 
+  // Top bar cokelat hanya pada hero (halaman utama / ketika AksaraKasih diklik).
+  // Pada 5 section konten, navbar berubah menjadi lavender ke putih.
+  const isHero = pathname === "/" || pathname === "" || pathname === null || pathname === undefined;
+
   useEffect(() => {
     setActiveAppId(activeId);
   }, [activeId]);
@@ -92,7 +96,7 @@ export default function Nav() {
   );
 
   return (
-    <header className="nav sticky top-0 z-50" data-testid="site-header">
+    <header className={`nav sticky top-0 z-50 ${isHero ? "nav-hero" : "nav-section"}`} data-testid="site-header">
       <DockStyleTag />
       <div className="nav-inner">
         {/* Brand/logo area */}
@@ -111,7 +115,7 @@ export default function Nav() {
               style={{ objectFit: "contain", filter: "invert(1) brightness(1.6)" }}
             />
           </span>
-          <span className="font-bold text-[17px] text-[#fff4e8] select-none -ml-1">
+          <span className={`font-bold text-[17px] select-none -ml-1 ${isHero ? "text-[#fff4e8]" : "text-[#2a1a12]"}`}>
             AksaraKasih
           </span>
         </button>
@@ -164,7 +168,7 @@ export default function Nav() {
         <div className="flex items-center gap-3 shrink-0">
           <a
             href="#footer"
-            className="hidden md:inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-[#fff4e8]/70 transition-colors hover:text-[#fff4e8] hover:bg-[#fff4e8]/10"
+            className={`hidden md:inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[#2a1a12]/10 ${isHero ? "text-[#fff4e8]/70 hover:text-[#fff4e8]" : "text-[#2a1a12]/80 hover:text-[#2a1a12]"}`}
           >
             Update cerita
           </a>
