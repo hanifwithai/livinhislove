@@ -2,25 +2,20 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
-import type { MouseEvent } from "react";
-import { BookText, Feather, Camera } from "lucide-react";
-import LiquidGlassSpotlightNavigation, {
-  type SpotlightItem,
-} from "@/components/ui/liquid-glass-spotlight-navigation";
 import Image from "next/image";
-import { useEffect, useState } from "react";
-
-const items: SpotlightItem[] = [
-  { id: "novel", href: "/novel", label: "Novel", icon: <BookText size={18} strokeWidth={1.8} /> },
-  { id: "journaling", href: "/tulisan", label: "Journaling", icon: <Feather size={18} strokeWidth={1.8} /> },
-  { id: "gallery", href: "/gallery", label: "Gallery", icon: <Camera size={18} strokeWidth={1.8} /> },
-];
+import { useEffect, useMemo, useState } from "react";
+import GlassDock, {
+  DockStyleTag,
+  type DockAppItem,
+  type DockAppId,
+} from "@/components/ui/3d-frosted-glass-dock";
 
 export default function Nav() {
   const router = useRouter();
   const pathname = usePathname();
 
   const [showLogoModal, setShowLogoModal] = useState(false);
+  const [activeAppId, setActiveAppId] = useState<DockAppId | null>(null);
 
   useEffect(() => {
     if (!showLogoModal) return;
@@ -31,21 +26,74 @@ export default function Nav() {
     return () => window.removeEventListener("keydown", onKey);
   }, [showLogoModal]);
 
-  const activeId =
-    pathname === "/novel"
-      ? "novel"
-      : pathname === "/tulisan"
-      ? "journaling"
-      : pathname === "/gallery"
-      ? "gallery"
-      : undefined;
-  const onNavigate = (item: SpotlightItem, event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    router.push(item.href);
-  };
+  const activeId: DockAppId | null = useMemo(() => {
+    if (pathname === "/novel" || pathname.startsWith("/novel/")) return "novel";
+    if (pathname === "/tulisan" || pathname.startsWith("/tulisan/")) return "journal";
+    if (pathname === "/running-journey" || pathname.startsWith("/running-journey/")) return "running-journey";
+    if (pathname === "/gallery" || pathname.startsWith("/gallery/")) return "running-journey";
+    if (pathname === "/project" || pathname.startsWith("/project/")) return "project";
+    if (pathname === "/profile" || pathname.startsWith("/profile/")) return "profile";
+    return null;
+  }, [pathname]);
+
+  useEffect(() => {
+    setActiveAppId(activeId);
+  }, [activeId]);
+
+  const items: DockAppItem[] = useMemo(
+    () => [
+      {
+        id: "novel",
+        label: "Novel",
+        subtitle: "Koleksi novel",
+        accentColor: "#9a674d",
+        reflectionGlow: "rgba(154, 103, 77, 0.55)",
+        onClick: () => router.push("/novel"),
+      },
+      {
+        id: "journal",
+        label: "Journaling",
+        subtitle: "Catatan & tulisan",
+        accentColor: "#b08968",
+        reflectionGlow: "rgba(176, 137, 104, 0.55)",
+        iconId: "notes",
+        onClick: () => router.push("/tulisan"),
+      },
+      {
+        id: "running-journey",
+        label: "RunningJourney",
+        subtitle: "Catatan lari harian",
+        accentColor: "#FC4C02",
+        reflectionGlow: "rgba(252, 76, 2, 0.55)",
+        plainIcon: true,
+        itemScale: 1.16,
+        onClick: () => router.push("/running-journey"),
+      },
+      {
+        id: "project",
+        label: "Project",
+        subtitle: "Karya & proyek",
+        accentColor: "#a8785a",
+        reflectionGlow: "rgba(168, 120, 90, 0.55)",
+        iconId: "apps",
+        onClick: () => router.push("/project"),
+      },
+      {
+        id: "profile",
+        label: "Profile",
+        subtitle: "Profil penulis",
+        accentColor: "#c0268d",
+        reflectionGlow: "rgba(155, 32, 120, 0.55)",
+        iconId: "about",
+        onClick: () => router.push("/profile"),
+      },
+    ],
+    [router]
+  );
 
   return (
     <header className="nav sticky top-0 z-50" data-testid="site-header">
+      <DockStyleTag />
       <div className="nav-inner">
         {/* Brand/logo area */}
         <button
@@ -60,10 +108,10 @@ export default function Nav() {
               width={32}
               height={32}
               className="h-[42px] w-[42px]"
-              style={{ objectFit: "contain" }}
+              style={{ objectFit: "contain", filter: "invert(1) brightness(1.6)" }}
             />
           </span>
-          <span className="font-bold text-[17px] text-[#78442e] select-none -ml-1">
+          <span className="font-bold text-[17px] text-[#fff4e8] select-none -ml-1">
             AksaraKasih
           </span>
         </button>
@@ -78,7 +126,7 @@ export default function Nav() {
             onClick={() => setShowLogoModal(false)}
           >
             <div
-              onClick={e => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
               className="relative bg-white rounded-lg p-4 shadow-xl flex flex-col items-center"
             >
               <button
@@ -96,32 +144,27 @@ export default function Nav() {
                 style={{ maxWidth: "80vw", maxHeight: "60vh", objectFit: "contain" }}
                 priority
               />
-      </div>
+            </div>
           </div>
         )}
 
-        <div className="flex-1 flex justify-center px-2 sm:px-4">
-          <LiquidGlassSpotlightNavigation
+        <div className="flex-1 flex items-center justify-center px-2 sm:px-4 nav-dock-wrap">
+          <GlassDock
             items={items}
-            activeId={activeId}
-            label="Site navigation"
-            beamStrength={0.8}
-            followPointer={true}
-            labels="auto"
-            align="center"
-            glass={{ blur: 8, opacity: 0.9, saturation: 1.6, edge: 1, distortion: 14, tint: "#c9b8ff" }}
-            accent="#ffffff"
-            beam="#ffffff"
-            motion={true}
-            onNavigate={onNavigate}
-            className="w-full max-w-[560px]"
+            activeAppId={activeAppId}
+            runningApps={new Set(items.map((i) => i.id))}
+            onSelectApp={(id) => setActiveAppId((prev) => (prev === id ? null : id))}
+            showTooltips={true}
+            showReflections={true}
+            settings={{ magnification: 1.22, maxLift: 10, influenceRadius: 120 }}
+            className="nav-dock"
           />
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
           <a
             href="#footer"
-            className="hidden md:inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-[#333333]/70 transition-colors hover:text-[#333333] hover:bg-white/50"
+            className="hidden md:inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-[#fff4e8]/70 transition-colors hover:text-[#fff4e8] hover:bg-[#fff4e8]/10"
           >
             Update cerita
           </a>
@@ -130,4 +173,3 @@ export default function Nav() {
     </header>
   );
 }
-

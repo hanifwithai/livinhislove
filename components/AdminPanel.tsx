@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import StravaAdminPanel from "@/components/StravaAdminPanel";
+import CorosAdminPanel from "@/components/CorosAdminPanel";
 
 type Kind = "novel" | "tulisan";
 
@@ -377,6 +379,10 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
               </div>
               <p className="text-sm text-muted">Buat, ubah, atau hapus novel &amp; tulisan harian. Perubahan langsung tampil di web.</p>
             </div>
+
+            <StravaAdminPanel token={token} />
+
+            <CorosAdminPanel token={token} />
 
             <div className="card">
               <div className="flex items-center justify-between mb-3">

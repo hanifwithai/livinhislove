@@ -137,6 +137,8 @@ export interface OrbitHeroProps {
   imageAlt?: string;
   ringSeconds?: number;
   className?: string;
+  /** Mode minimal: hanya foto pusat dan ring foto melingkar, tanpa teks/tombol/badge. */
+  minimal?: boolean;
 }
 
 function photoInner(src: string): string {
@@ -154,6 +156,7 @@ export function OrbitHero({
   imageAlt = "Cover",
   ringSeconds = 46,
   className,
+  minimal = false,
 }: OrbitHeroProps) {
   const root = useRef<HTMLElement>(null);
   const spinRef = useRef<HTMLDivElement>(null);
@@ -217,13 +220,17 @@ export function OrbitHero({
     <section ref={root} className={"oh" + (className ? " " + className : "")}>
       <style>{CSS + CSS2 + CSS3 + CSS4}</style>
       <div className="oh-stage">
-        <a className="abs logo in-nav">{brand}<sup>°</sup></a>
-        <a href="/novel" className="abs app in-nav ui">Mulai baca <Arrow d="M3 9L9 3M4 3h5v5" /></a>
+        {!minimal && (
+          <>
+            <a className="abs logo in-nav">{brand}<sup>°</sup></a>
+            <a href="/novel" className="abs app in-nav ui">Mulai baca <Arrow d="M3 9L9 3M4 3h5v5" /></a>
 
-        <h1 className="abs h1"><span className="l1">{titleLine1}</span><span className="l2">{titleLine2}</span></h1>
-        <p className="abs sub">{subtitle}</p>
-        <a href="/novel" className="abs btn go ui">{primaryCta} <Arrow d="M1.5 6h9M7 2.5L10.5 6 7 9.5" /></a>
-        <a href="/tulisan" className="abs btn watch ui"><i><svg viewBox="0 0 8 8"><path d="M1 .6v6.8L7 4z" fill="#fff" /></svg></i>{secondaryCta}</a>
+            <h1 className="abs h1"><span className="l1">{titleLine1}</span><span className="l2">{titleLine2}</span></h1>
+            <p className="abs sub">{subtitle}</p>
+            <a href="/novel" className="abs btn go ui">{primaryCta} <Arrow d="M1.5 6h9M7 2.5L10.5 6 7 9.5" /></a>
+            <a href="/tulisan" className="abs btn watch ui"><i><svg viewBox="0 0 8 8"><path d="M1 .6v6.8L7 4z" fill="#fff" /></svg></i>{secondaryCta}</a>
+          </>
+        )}
 
         <div className="abs scene"><div className="world">
           <div className="coverwrap">
@@ -235,11 +242,13 @@ export function OrbitHero({
 
 
 
-        <div className="abs badge">
-          <svg className="orb" viewBox="0 0 90 90" style={{ width: 90, height: 90, animation: "oh-spin 22s linear infinite" }}><defs><path id="oh-circ" d="M45 45m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" /></defs>
-            <text style={{ fontSize: 8.6, fontWeight: 600, letterSpacing: "0.2em", fill: "#232323", fontFamily: "ui-sans-serif,system-ui,sans-serif" }}><textPath href="#oh-circ" startOffset="0" textLength="222">NOVEL · TULISAN · HARIAN • SELESAI —</textPath></text></svg>
-          <svg className="star" viewBox="-15 -15 30 30" style={{ position: "absolute", left: 30.5, top: 30.5, width: 29, height: 29 }}><path d="M0-15C1-4 3-1.6 13 0C3 1.6 1 4 0 15C-1 4-3 1.6-13 0C-3-1.6-1-4 0-15Z" fill="#141414" /></svg>
-        </div>
+        {!minimal && (
+          <div className="abs badge">
+            <svg className="orb" viewBox="0 0 90 90" style={{ width: 90, height: 90, animation: "oh-spin 22s linear infinite" }}><defs><path id="oh-circ" d="M45 45m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" /></defs>
+              <text style={{ fontSize: 8.6, fontWeight: 600, letterSpacing: "0.2em", fill: "#232323", fontFamily: "ui-sans-serif,system-ui,sans-serif" }}><textPath href="#oh-circ" startOffset="0" textLength="222">NOVEL · TULISAN · HARIAN • SELESAI —</textPath></text></svg>
+            <svg className="star" viewBox="-15 -15 30 30" style={{ position: "absolute", left: 30.5, top: 30.5, width: 29, height: 29 }}><path d="M0-15C1-4 3-1.6 13 0C3 1.6 1 4 0 15C-1 4-3 1.6-13 0C-3-1.6-1-4 0-15Z" fill="#141414" /></svg>
+          </div>
+        )}
 
 
       </div>

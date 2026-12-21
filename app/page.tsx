@@ -3,24 +3,21 @@ import NovelCard from "@/components/NovelCard";
 import DailyList from "@/components/DailyList";
 import { getDaily, getNovels } from "@/lib/content.server";
 import NewsletterForm from "@/components/NewsletterForm";
-import OrbitHero from "@/components/ui/orbit-cards-hero";
+import TokyoSkylineHero from "@/components/ui/sunset-skyline-hero";
 
 export default function Dashboard() {
   const novels = getNovels();
   const daily = getDaily().slice(0, 5);
 
   return (
-    <main data-testid="home-page">
+    <main data-testid="home-page" className="home-page">
       <section className="hero-embed">
-        <OrbitHero
-          brand="NAURA"
-          titleLine1="Cerita yang"
-          titleLine2="tinggal lebih lama."
-          subtitle="Ruang kecil untuk novel, catatan harian, dan percakapan yang belum selesai."
-          primaryCta="Jelajahi novel"
-          secondaryCta="Tonton video"
-          image="/profile.jpg"
-          imageAlt="Cover Daftar Ibu yang Hebat"
+        <TokyoSkylineHero
+          title="あなたは、今から永遠に敬愛し続ける人物です。"
+          scrollHint="SCROLL"
+          brandMark="ナウラ"
+          navItems={[]}
+          signature={{ name: "AksaraKasih", url: "/" }}
         />
       </section>
 
@@ -47,10 +44,6 @@ export default function Dashboard() {
         <div><p className="eyebrow">Surat kecil, sesekali</p><h2>Temani halaman<br /><em>berikutnya.</em></h2></div>
         <div><p className="muted">Dapatkan catatan baru dan kabar tentang karya yang sedang tumbuh.</p><NewsletterForm /></div>
       </section>
-
-      <audio autoPlay loop className="fixed bottom-4 right-4 z-50">
-        <source src="/Rahman%20Ya%20Rahman%20-%20Relaxing%20Version%20-%20Salahuddin%20Sakib.mp3" type="audio/mpeg" />
-      </audio>
     </main>
   );
 }

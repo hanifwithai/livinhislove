@@ -17,7 +17,7 @@
   overflow: hidden;
   position: relative;
   border-radius: 22px;
-  background: radial-gradient(ellipse at 50% 75%, #d7c6e7 0%, #eee7f4 36%, #f8f4fa 72%);
+  background: radial-gradient(ellipse at 50% 75%, #e9d8fd 0%, #f3eefb 36%, #faf8fd 72%);
 }
 .sceneShadow {
   content: "";
