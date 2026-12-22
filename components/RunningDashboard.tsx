@@ -68,6 +68,72 @@ function fmtShortDate(ymd: string): string {
 
 const BLUE = "#1f6feb";
 
+type TrainingEvaluation = {
+  /** ringkasan singkat hasil latihan minggu ini */
+  headline: string;
+  /** daftar poin evaluasi */
+  points: string[];
+};
+
+/**
+ * Evaluasi hasil latihan mingguan (berbasis aturan) dari ringkasan minggu terpilih.
+ * Fokus pada belum ada baseline antar-minggu, jadi memakai acuan umum latihan lari:
+ * konsistensi sesi, beban mingguan, intensitas pace/HR, dan jarak.
+ */
+function evaluateWeekly(summary: WeeklySummary): TrainingEvaluation {
+  const km = summary.totalDistanceMeters / 1000;
+  const points: string[] = [];
+
+  // 1. Konsistensi
+  if (summary.times >= 4) {
+    points.push(`Konsistensi bagus: ${summary.times} sesi lari dalam seminggu — rutinitas terjaga.`);
+  } else if (summary.times >= 2) {
+    points.push(`Konsistensi cukup: ${summary.times} sesi lari — tambah 1–2 sesi untuk kebiasaan lebih stabil.`);
+  } else if (summary.times === 1) {
+    points.push("Konsistensi masih rendah: baru 1 sesi lari — coba tambah sesi lanjutan minggu depan.");
+  }
+
+  // 2. Jarak mingguan
+  if (km >= 40) {
+    points.push(`Volume jarak tinggi (${fmtDist(summary.totalDistanceMeters)}). Pastikan tidur dan asupan cukup.`);
+  } else if (km >= 20) {
+    points.push(`Volume jarak sehat (${fmtDist(summary.totalDistanceMeters)}) untuk latihan rutin.`);
+  } else if (km > 0) {
+    points.push(`Volume ringan (${fmtDist(summary.totalDistanceMeters)}). Cocok sebagai recovery atau awal program.`);
+  }
+
+  // 3. Intensitas pace rata-rata
+  const pace = summary.averagePaceSecPerKm;
+  if (pace && Number.isFinite(pace)) {
+    if (pace <= 330) points.push(`Pace rata-rata cepat (${fmtPace(pace)} /km) — intensitas termasuk tinggi.`);
+    else if (pace <= 400) points.push(`Pace rata-rata sedang (${fmtPace(pace)} /km) — kombinasi nyaman dan produktif.`);
+    else points.push(`Pace rata-rata santai (${fmtPace(pace)} /km) — bagus untuk membangun base aerobik.`);
+  }
+
+  // 4. Beban / training load
+  if (summary.totalLoad > 0) {
+    if (summary.totalLoad >= 600) points.push(`Total load tinggi (${Math.round(summary.totalLoad)}). Beri porsi istirahat cukup.`);
+    else if (summary.totalLoad >= 250) points.push(`Total load moderat (${Math.round(summary.totalLoad)}).`);
+    else points.push(`Total load rendah (${Math.round(summary.totalLoad)}).`);
+  }
+
+  // 5. HR rata-rata
+  if (summary.averageHr && Number.isFinite(summary.averageHr)) {
+    if (summary.averageHr >= 158) points.push(`Avg HR tinggi (${fmtHr(summary.averageHr)} bpm) — mayoritas sesi cenderung intensitas berat.`);
+    else if (summary.averageHr >= 140) points.push(`Avg HR sedang (${fmtHr(summary.averageHr)} bpm) — beban jantung terkendali.`);
+    else points.push(`Avg HR rendah (${fmtHr(summary.averageHr)} bpm) — sesi cenderung ringan.`);
+  }
+
+  let headline = "Belum ada aktivitas untuk dievaluasi minggu ini.";
+  if (summary.times > 0) {
+    if (km >= 20 && summary.times >= 3) headline = "Latihan minggu ini solid — volume dan konsistensi seimbang.";
+    else if (summary.times >= 2) headline = "Latihan minggu ini cukup — pertahankan dan tingkatkan bertahap.";
+    else if (km >= 20) headline = "Volume jarak berarti dengan sesi terbatas — perhatikan pemulihan.";
+    else headline = "Latihan minggu ini ringan — bangun kembali ritme lari rutin.";
+  }
+  return { headline, points };
+}
+
 export default function RunningDashboard({
   fitness,
   days,
@@ -96,6 +162,7 @@ export default function RunningDashboard({
   const cadMax = cadValues.length ? Math.ceil(Math.max(...cadValues) + 5) : 180;
 
   const preds = useMemo(() => fitness?.racePredictions ?? [], [fitness]);
+  const evaluation = useMemo(() => evaluateWeekly(summary), [summary]);
 
   return (
     <div className="rjd" data-testid="running-dashboard">
@@ -275,6 +342,34 @@ export default function RunningDashboard({
             </tbody>
           </table>
         </div>
+
+        {/* Total jarak mingguan + evaluasi hasil latihan (bagian dari dashboard weekly) */}
+        <div className="rjd-weekly-eval" data-testid="weekly-eval">
+          <div className="rjd-weekly-eval-head">
+            <div>
+              <p className="rjd-eyebrow" style={{ color: "#FC4C02" }}>
+                Evaluasi Hasil Latihan
+              </p>
+              <h3 className="rjd-weekly-eval-title">{evaluation.headline}</h3>
+            </div>
+            <div className="rjd-weekly-total" aria-label="Total jarak mingguan">
+              <span className="rjd-weekly-total-label">Total Jarak Mingguan</span>
+              <b className="rjd-weekly-total-value">{fmtDist(summary.totalDistanceMeters)}</b>
+              <span className="rjd-weekly-total-sub">
+                {summary.times} sesi lari · {fmtDur(summary.totalMovingSec)}
+              </span>
+            </div>
+          </div>
+          {evaluation.points.length > 0 ? (
+            <ul className="rjd-weekly-eval-list">
+              {evaluation.points.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rjd-empty">Belum ada aktivitas lari pada minggu ini untuk dievaluasi.</p>
+          )}
+        </div>
       </section>
 
       {/* ---------- 3. Training Summary (weekly) ---------- */}
@@ -286,7 +381,25 @@ export default function RunningDashboard({
             </p>
             <h2 className="rjd-title">Ringkasan Mingguan</h2>
           </div>
-          <span className="rjd-week-label">{summary.label}</span>
+          <div className="rjd-week-nav" data-testid="training-summary-nav">
+            <button
+              type="button"
+              onClick={onPrev}
+              disabled={!hasPrev || loading}
+              aria-label="Minggu sebelumnya (Training Summary)"
+            >
+              ‹
+            </button>
+            <span className="rjd-week-label">{summary.label}</span>
+            <button
+              type="button"
+              onClick={onNext}
+              disabled={!hasNext || loading}
+              aria-label="Minggu berikutnya (Training Summary)"
+            >
+              ›
+            </button>
+          </div>
         </div>
 
         {!hasData ? (

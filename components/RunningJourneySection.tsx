@@ -165,7 +165,8 @@ export default function RunningJourneySection({
       if (res.ok) {
         const payload = (await res.json()) as RunsPayload;
         setData((prev) => ({ ...prev, dashboard: payload.dashboard, fitness: payload.fitness ?? prev.fitness }));
-        setWeekAnchor(next);
+        // Simpan Senin minggu yang benar-benar ditampilkan, bukan tanggal acuan request.
+        setWeekAnchor(payload.dashboard?.weekly.summary.startDate ?? next);
       }
     } catch {
       /* abaikan */
