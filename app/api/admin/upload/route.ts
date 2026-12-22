@@ -6,7 +6,7 @@ import { useGitHub, ghPutMarkdown, GITHUB_OWNER, GITHUB_REPO, GITHUB_BRANCH } fr
 
 const COVERS_DIR = path.join(process.cwd(), "public", "covers");
 const MAX_SIZE = 5 * 1024 * 1024;
-const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"]);
+const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml", "audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg", "audio/aac", "audio/m4a", "audio/x-m4a"]);
 
 const GITHUB_RAW_BASE = (owner: string, repo: string, branch: string, subpath: string) =>
   `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${subpath}`;
@@ -14,6 +14,11 @@ const GITHUB_RAW_BASE = (owner: string, repo: string, branch: string, subpath: s
 function extFor(mime: string): string {
   if (mime === "image/svg+xml") return "svg";
   if (mime === "image/jpeg") return "jpg";
+  if (mime === "audio/mpeg" || mime === "audio/mp3") return "mp3";
+  if (mime === "audio/wav") return "wav";
+  if (mime === "audio/ogg") return "ogg";
+  if (mime === "audio/aac") return "aac";
+  if (mime === "audio/m4a" || mime === "audio/x-m4a") return "m4a";
   return mime.split("/")[1]?.replace("jpeg", "jpg") || "img";
 }
 

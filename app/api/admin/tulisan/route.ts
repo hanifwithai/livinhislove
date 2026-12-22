@@ -25,6 +25,8 @@ function parse(body: Record<string, unknown>): DailyInput {
     date,
     excerpt: String(body.excerpt ?? ""),
     body: String(body.body ?? ""),
+    ...(body.photos ? { photos: Array.isArray(body.photos) ? body.photos.map(String) : String(body.photos).split(",").filter(Boolean) } : {}),
+    ...(body.song ? { song: String(body.song) } : {}),
   };
 }
 

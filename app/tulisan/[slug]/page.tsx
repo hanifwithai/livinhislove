@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDaily, getDailyPostLive } from "@/lib/content.server";
 import ReadingMode from "@/components/ReadingMode";
+import IntroSongPlayer from "@/components/IntroSongPlayer";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +21,17 @@ export default async function DailyDetail({ params }: { params: Promise<{ slug: 
         <div className="container">
           <p className="muted text-xs uppercase tracking-wider mb-3">{post.date}</p>
           <h1>{post.title}</h1>
+          {post.song && <IntroSongPlayer src={`/covers/${post.song}`} />}
           <div className="mt-10">
             <ReadingMode><article className="prose" dangerouslySetInnerHTML={{ __html: post.html }} /></ReadingMode>
           </div>
+          {post.photos && post.photos.length > 0 && (
+            <div className="mt-10 flex flex-wrap gap-3">
+              {post.photos.map((p, i) => (
+                <img key={i} src={`/covers/${p}`} alt="" className="max-w-full rounded-lg border border-line" />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

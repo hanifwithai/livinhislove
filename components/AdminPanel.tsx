@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import StravaAdminPanel from "@/components/StravaAdminPanel";
 import CorosAdminPanel from "@/components/CorosAdminPanel";
 import ProjectGalleryPanel from "@/components/ProjectGalleryPanel";
 
@@ -29,6 +28,8 @@ const dailyDefaults = {
   date: new Date().toISOString().slice(0, 10),
   excerpt: "",
   body: "",
+  photos: [] as string[],
+  song: "",
 };
 
 export default function AdminPanel({ novels, daily }: { novels: string[]; daily: string[] }) {
@@ -61,6 +62,10 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
   const [forgotLoading, setForgotLoading] = useState(false);
 
   const [uploading, setUploading] = useState(false);
+  const [uploadingDailyPhoto, setUploadingDailyPhoto] = useState(false);
+  const [uploadingDailySong, setUploadingDailySong] = useState(false);
+  const [dailyPhotoError, setDailyPhotoError] = useState("");
+  const [dailySongError, setDailySongError] = useState("");
   const [coverError, setCoverError] = useState("");
   const [uploadingFront, setUploadingFront] = useState(false);
   const [uploadingSpine, setUploadingSpine] = useState(false);
@@ -248,6 +253,42 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
     }
   }
 
+  async function uploadDailyFile(
+    e: React.ChangeEvent<HTMLInputElement>,
+    field: "photo" | "song",
+    accept: string,
+    setUploadingState: (v: boolean) => void,
+    setErrorState: (v: string) => void
+  ) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingState(true);
+    setErrorState("");
+    setMessage("");
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        headers: { "x-admin-token": token ?? "" },
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Upload gagal");
+      const filename = data.results?.[0]?.filename ?? data.filename;
+      if (field === "photo") {
+        setDailyForm((prev) => ({ ...prev, photos: [...(prev.photos || []), filename] }));
+      } else {
+        setDailyForm((prev) => ({ ...prev, [field]: filename }));
+      }
+      setMessage(`File diunggah: ${filename}`);
+    } catch (err) {
+      setErrorState((err as Error).message || "Upload gagal");
+    } finally {
+      setUploadingState(false);
+      e.target.value = "";
+    }
+  }
   async function forgotReset(e: React.FormEvent) {
     e.preventDefault();
     setForgotError("");
@@ -380,8 +421,6 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
               </div>
               <p className="text-sm text-muted">Buat, ubah, atau hapus novel &amp; tulisan harian. Perubahan langsung tampil di web.</p>
             </div>
-
-            <StravaAdminPanel token={token} />
 
             <CorosAdminPanel token={token} />
 
@@ -627,8 +666,49 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
                     <label className={labelClasses}>Kutipan singkat</label>
                     <input {...field("excerpt")} className={inputClasses} placeholder="Ringkasan satu kalimat…" />
                   </div>
-                  <div>
-                    <label className={labelClasses}>Isi tulisan (markdown)</label>
+                   <div>
+                     <label className={labelClasses}>Foto (opsional)</label>
+                     <input
+                       type="file"
+                       accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                       onChange={(e) => uploadDailyFile(e, "photo", "image/*", setUploadingDailyPhoto, setDailyPhotoError)}
+                       disabled={uploadingDailyPhoto}
+                       className="w-full text-xs text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-2 file:text-ink file:cursor-pointer disabled:opacity-60"
+                     />
+                     {uploadingDailyPhoto && <p className="mt-1.5 text-xs text-muted">Mengunggah…</p>}
+                     {dailyPhotoError && <p className="mt-1.5 text-xs text-rust">{dailyPhotoError}</p>}
+                     {dailyForm.photos && dailyForm.photos.length > 0 && (
+                       <div className="flex flex-wrap gap-2 mt-1.5">
+                         {dailyForm.photos.map((p, i) => (
+                           <div key={i} className="relative">
+                             <img src={`/covers/${p}`} alt="" className="h-16 w-16 object-cover rounded border border-line" />
+                             <button
+                               type="button"
+                               onClick={() => setDailyForm((prev) => ({ ...prev, photos: prev.photos.filter((_, idx) => idx !== i) }))}
+                               className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rust text-paper text-xs leading-none"
+                             >
+                               ×
+                             </button>
+                           </div>
+                         ))}
+                       </div>
+                     )}
+                   </div>
+                   <div>
+                     <label className={labelClasses}>Lagu pengantar (opsional)</label>
+                     <input
+                       type="file"
+                       accept="audio/*"
+                       onChange={(e) => uploadDailyFile(e, "song", "audio/*", setUploadingDailySong, setDailySongError)}
+                       disabled={uploadingDailySong}
+                       className="w-full text-xs text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-2 file:text-ink file:cursor-pointer disabled:opacity-60"
+                     />
+                     {uploadingDailySong && <p className="mt-1.5 text-xs text-muted">Mengunggah…</p>}
+                     {dailySongError && <p className="mt-1.5 text-xs text-rust">{dailySongError}</p>}
+                     {dailyForm.song && <p className="mt-1.5 text-xs text-muted">Tersimpan: {dailyForm.song}</p>}
+                   </div>
+                   <div>
+                     <label className={labelClasses}>Isi tulisan (markdown)</label>
                     <textarea {...field("body")} rows={12} className={`${inputClasses} resize-none font-mono text-xs`} />
                   </div>
                 </>

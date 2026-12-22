@@ -35,6 +35,8 @@ export type DailyInput = {
   date: string; // YYYY-MM-DD
   excerpt: string;
   body: string;
+  photos?: string[];
+  song?: string;
 };
 
 export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "admin123";
@@ -151,6 +153,8 @@ export async function writeDaily(input: DailyInput): Promise<void> {
     title: input.title,
     date: input.date,
     excerpt: input.excerpt,
+    ...(input.photos && input.photos.length ? { photos: input.photos.join(",") } : {}),
+    ...(input.song ? { song: input.song } : {}),
   });
   fs.writeFileSync(file, fm);
 }

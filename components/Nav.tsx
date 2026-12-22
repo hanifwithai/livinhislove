@@ -103,7 +103,10 @@ export default function Nav() {
         <button
           className="brand flex items-center gap-[5px] text-decoration-none shrink-0 bg-transparent border-0 p-0 m-0 focus:outline-none"
           aria-label="Aksara Kasih"
-          onClick={() => router.push("/")}
+          onClick={() => {
+            window.scrollTo(0, 0)
+            router.push("/")
+          }}
         >
           <span className="inline-flex items-center justify-center shrink-0 h-[42px] w-[42px]">
           <Image

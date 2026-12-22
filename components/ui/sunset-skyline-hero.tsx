@@ -155,6 +155,15 @@ export default function TokyoSkylineHero({
       window.scrollTo(0, y)
     }
 
+    // Reset scroll position so hero is visible on initial load / navigation back
+    window.scrollTo(0, 0)
+    // Clear any leftover fixed body styles from a previous instance
+    const b = document.body.style
+    b.position = ""
+    b.top = ""
+    b.left = ""
+    b.right = ""
+    b.width = ""
     engageLock()
 
     function addDelta(deltaY: number) {

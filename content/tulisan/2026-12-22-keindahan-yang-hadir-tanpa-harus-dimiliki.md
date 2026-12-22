@@ -2,6 +2,8 @@
 title: Keindahan yang Hadir tanpa Harus Dimiliki
 date: '2026-12-22'
 excerpt: ''
+photos: 'mxyx4lcw-ba90f2a7.jpg,mxyx4n7j-649135cf.jpg'
+song: mxyx0gnc-5fffd22d.mp3
 ---
 Ada keindahan yang tidak memintanya untuk diperhatikan. Ia hadir pelan, tapi sanggup bertahan dalam waktu yang cukup panjang, dan begitu terasa maknanya ketika dilihat perlahan dengan tenang. Ada jenis bunga yang tampil tidak tampil paling ramai di taman. Ia berdiri dengan sederhana tanpa banyak disadari oleh sekitarnya, sampai suatu hari disadari bahwa justru karena kehadirannya yang begitu tenang, taman itu terasa begitu utuh.
 

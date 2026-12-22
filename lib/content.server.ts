@@ -37,6 +37,8 @@ export type DailyPost = {
   date: string; // YYYY-MM-DD
   excerpt: string;
   html: string;
+  photos?: string[];
+  song?: string;
 };
 
 type Raw = { slug: string; data: Record<string, unknown>; html: string };
@@ -119,6 +121,8 @@ export function getDaily(): DailyPost[] {
         date: str(data.date),
         excerpt: str(data.excerpt),
         html,
+        ...(data.photos ? { photos: String(data.photos).split(",").filter(Boolean) } : {}),
+        ...(data.song ? { song: str(data.song) } : {}),
       }))
       .sort((a, b) => b.date.localeCompare(a.date));
   }

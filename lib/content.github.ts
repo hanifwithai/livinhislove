@@ -82,6 +82,8 @@ function parsePost(slug: string, raw: string) {
     date: String(data.date ?? ""),
     excerpt: String(data.excerpt ?? ""),
     html: marked.parse(content) as string,
+    ...(data.photos ? { photos: String(data.photos).split(",").filter(Boolean) } : {}),
+    ...(data.song ? { song: String(data.song) } : {}),
   };
 }
 
@@ -165,12 +167,16 @@ export function writeDailyViaGitHub(input: {
   date: string;
   excerpt: string;
   body: string;
+  photos?: string[];
+  song?: string;
 }) {
   if (!useGitHub()) throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables.");
   const fm = matter.stringify(input.body, {
     title: input.title,
     date: input.date,
     excerpt: input.excerpt,
+    ...(input.photos && input.photos.length ? { photos: input.photos.join(",") } : {}),
+    ...(input.song ? { song: input.song } : {}),
   });
   return ghPutMarkdown(`${CONTENTS_ROOT}/tulisan`, `${input.slug}.md`, fm, `admin: tulis ${input.title}`);
 }
