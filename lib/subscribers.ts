@@ -1,11 +1,17 @@
 import fs from "fs";
 import path from "path";
+import {
+  addSubscriberViaGitHub,
+  getSubscribersViaGitHub,
+  removeSubscriberViaGitHub,
+  useGitHub,
+} from "./content.github";
 
 const SUBSCRIBERS_FILE = path.join(process.cwd(), ".subscribers.json");
 
 export type Subscriber = { email: string; createdAt: string };
 
-export function getSubscribers(): Subscriber[] {
+function readSubscribersLocal(): Subscriber[] {
   try {
     if (!fs.existsSync(SUBSCRIBERS_FILE)) return [];
     const raw = JSON.parse(fs.readFileSync(SUBSCRIBERS_FILE, "utf8")) as Subscriber[];
@@ -15,8 +21,14 @@ export function getSubscribers(): Subscriber[] {
   }
 }
 
-export function addSubscriber(email: string): Subscriber | null {
-  const subscribers = getSubscribers();
+export async function getSubscribers(): Promise<Subscriber[]> {
+  if (useGitHub()) return getSubscribersViaGitHub();
+  return readSubscribersLocal();
+}
+
+export async function addSubscriber(email: string): Promise<Subscriber | null> {
+  if (useGitHub()) return addSubscriberViaGitHub(email);
+  const subscribers = readSubscribersLocal();
   const existing = subscribers.find((s) => s.email === email);
   if (existing) return existing;
   const entry: Subscriber = { email, createdAt: new Date().toISOString() };
@@ -25,8 +37,9 @@ export function addSubscriber(email: string): Subscriber | null {
   return entry;
 }
 
-export function removeSubscriber(email: string): boolean {
-  const subscribers = getSubscribers();
+export async function removeSubscriber(email: string): Promise<boolean> {
+  if (useGitHub()) return removeSubscriberViaGitHub(email);
+  const subscribers = readSubscribersLocal();
   const next = subscribers.filter((s) => s.email !== email);
   if (next.length === subscribers.length) return false;
   fs.writeFileSync(SUBSCRIBERS_FILE, JSON.stringify(next, null, 2), "utf8");

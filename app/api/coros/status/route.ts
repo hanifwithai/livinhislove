@@ -5,8 +5,7 @@ export const dynamic = "force-dynamic";
  * Status koneksi COROS + ringkasan sinkronisasi (dipakai panel admin).
  */
 export async function GET() {
-  const auth = readCorosAuth();
-  const file = readCorosActivities();
+  const [auth, file] = await Promise.all([readCorosAuth(), readCorosActivities()]);
   return Response.json({
     configured: Boolean(auth),
     connected: Boolean(auth),

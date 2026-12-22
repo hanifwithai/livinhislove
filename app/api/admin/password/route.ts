@@ -1,5 +1,7 @@
 import { getAdminPassword, isAuthed, setAdminPassword } from "@/lib/admin";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   if (!isAuthed(request)) return Response.json({ error: "Tidak diizinkan." }, { status: 401 });
   return Response.json({ password: getAdminPassword() });

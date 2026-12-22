@@ -16,7 +16,7 @@ const CATEGORY_LABEL = { novel: "novel", tulisan: "tulisan", gallery: "gallery" 
  * Safe to call from write paths (best-effort) or standalone via /api/admin/notify.
  */
 export async function notifySubscribers(payload: NotifyPayload): Promise<{ sent: number; total: number }> {
-  const subscribers = getSubscribers();
+  const subscribers = await getSubscribers();
   if (subscribers.length === 0) return { sent: 0, total: 0 };
 
   const category = payload.category ?? "novel";

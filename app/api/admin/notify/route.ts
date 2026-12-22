@@ -1,6 +1,8 @@
 import { isAuthed } from "@/lib/admin";
 import { notifySubscribers } from "@/lib/notify";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: Request) {
   if (!isAuthed(request)) return Response.json({ error: "Tidak diizinkan." }, { status: 401 });
   const body = (await request.json().catch(() => null)) as

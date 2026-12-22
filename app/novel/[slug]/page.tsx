@@ -2,11 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReadingMode from "@/components/ReadingMode";
 import NovelDetailBook from "@/components/NovelDetailBook";
-import { getNovel } from "@/lib/content.server";
+import { getNovelLive } from "@/lib/content.server";
+
+export const dynamic = "force-dynamic";
 
 export default async function NovelDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const novel = getNovel(slug);
+  const novel = await getNovelLive(slug);
   if (!novel) notFound();
 
   const showPricing = novel.slug === "daftar-ibu-yang-hebat";

@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   if (!result.ok) {
     return Response.json({ ok: false, error: result.error ?? "Sinkronisasi COROS gagal." }, { status: 400 });
   }
-  const file = readCorosActivities();
+  const file = await readCorosActivities();
   return Response.json({
     ok: true,
     synced: result.count,

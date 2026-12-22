@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   }
   const code = sp.get("code");
   const state = sp.get("state") ?? "";
-  const verifier = code ? verifyAndConsumeOAuthState(state) : null;
+  const verifier = code ? await verifyAndConsumeOAuthState(state) : null;
   if (!code || !verifier) {
     return NextResponse.redirect(
       `${origin}/admin?coros=error&reason=${encodeURIComponent("Parameter callback tidak valid atau state kedaluwarsa.")}`

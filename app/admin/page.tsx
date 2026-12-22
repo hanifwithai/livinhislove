@@ -1,12 +1,12 @@
 import Link from "next/link";
 import AdminPanel from "@/components/AdminPanel";
-import { getNovels, getDaily } from "@/lib/content.server";
+import { getNovelsLive, getDailyLive } from "@/lib/content.server";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminPage() {
-  const novels = getNovels().map((n) => n.slug);
-  const daily = getDaily().map((p) => p.slug);
+export default async function AdminPage() {
+  const novels = (await getNovelsLive()).map((n) => n.slug);
+  const daily = (await getDailyLive()).map((p) => p.slug);
   return (
     <main className="reading" data-testid="admin-page">
       <p className="eyebrow">Backend</p>

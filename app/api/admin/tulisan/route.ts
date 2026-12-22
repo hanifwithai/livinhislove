@@ -1,14 +1,17 @@
 import { isAuthed, slugify, writeDaily, deleteFile, readDailyBody, DailyInput } from "@/lib/admin";
-import { getDailyPost } from "@/lib/content.server";
+import { getDailyPostLive } from "@/lib/content.server";
 import { notifySubscribers } from "@/lib/notify";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   if (!isAuthed(request)) return Response.json({ error: "Tidak diizinkan." }, { status: 401 });
   const { searchParams } = new URL(request.url);
   const slug = slugify(searchParams.get("slug") ?? "");
-  const post = getDailyPost(slug);
+  const post = await getDailyPostLive(slug);
   if (!post) return Response.json({ error: "Tulisan tidak ditemukan." }, { status: 404 });
-  return Response.json({ ...post, body: readDailyBody(slug) ?? "" });
+  const body = await readDailyBody(slug);
+  return Response.json({ ...post, body: body ?? "" });
 }
 
 function parse(body: Record<string, unknown>): DailyInput {
@@ -31,9 +34,13 @@ export async function POST(request: Request) {
   if (!raw) return Response.json({ error: "Body tidak valid." }, { status: 400 });
   try {
     const input = parse(raw);
-    writeDaily(input);
-    // Best-effort: notify subscribers about the latest writing.
-    await notifySubscribers({ title: input.title, category: "tulisan", link: `/tulisan/${input.slug}`, excerpt: input.excerpt });
+    await writeDaily(input);
+    // Best-effort: notify subscribers, but never fail the save because of it.
+    try {
+      await notifySubscribers({ title: input.title, category: "tulisan", link: `/tulisan/${input.slug}`, excerpt: input.excerpt });
+    } catch (e) {
+      console.error("notify failed:", e);
+    }
     return Response.json({ ok: true, slug: input.slug });
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 422 });
@@ -44,7 +51,7 @@ export async function DELETE(request: Request) {
   if (!isAuthed(request)) return Response.json({ error: "Tidak diizinkan." }, { status: 401 });
   const { searchParams } = new URL(request.url);
   const slug = slugify(searchParams.get("slug") ?? "");
-  if (!slug || !getDailyPost(slug)) return Response.json({ error: "Tulisan tidak ditemukan." }, { status: 404 });
-  deleteFile("tulisan", slug);
+  if (!slug || !(await getDailyPostLive(slug))) return Response.json({ error: "Tulisan tidak ditemukan." }, { status: 404 });
+  await deleteFile("tulisan", slug);
   return Response.json({ ok: true });
 }

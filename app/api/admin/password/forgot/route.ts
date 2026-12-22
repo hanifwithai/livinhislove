@@ -1,5 +1,7 @@
 import { setAdminPassword } from "@/lib/admin";
 
+export const dynamic = "force-dynamic";
+
 // Reset "lupa kata sandi" dari halaman login, tanpa login.
 // Dijaga oleh ADMIN_RESET_KEY (env). Set variabel ini untuk mengaktifkan fitur ini.
 export async function POST(request: Request) {

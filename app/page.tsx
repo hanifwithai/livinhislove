@@ -1,13 +1,15 @@
 import Link from "next/link";
 import NovelCard from "@/components/NovelCard";
 import DailyList from "@/components/DailyList";
-import { getDaily, getNovels } from "@/lib/content.server";
+import { getDailyLive, getNovelsLive } from "@/lib/content.server";
 import NewsletterForm from "@/components/NewsletterForm";
 import TokyoSkylineHero from "@/components/ui/sunset-skyline-hero";
 
-export default function Dashboard() {
-  const novels = getNovels();
-  const daily = getDaily().slice(0, 5);
+export const dynamic = "force-dynamic";
+
+export default async function Dashboard() {
+  const novels = await getNovelsLive();
+  const daily = (await getDailyLive()).slice(0, 5);
 
   return (
     <main data-testid="home-page" className="home-page">

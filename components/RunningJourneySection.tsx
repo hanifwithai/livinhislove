@@ -202,13 +202,13 @@ export default function RunningJourneySection({
   );
 
   return (
-    <section className="rj" data-testid="running-journey" aria-label="RunningJourney">
+    <section className="rj" data-testid="running-journey" aria-label="Running Journey">
       <div className="rj-head">
         <div>
           <p className="eyebrow" style={{ color: "#FF7A1A" }}>
-            RunningJourney
+            Running Journey
           </p>
-          <h1 className="detail-title">RunningJourney</h1>
+          <h1 className="detail-title">Running Journey</h1>
           <p className="muted rj-sub">
             Jejak langkah setiap hari — tersinkron otomatis dari Strava &amp; COROS.
             {data.athlete ? (
@@ -312,7 +312,7 @@ export default function RunningJourneySection({
             </div>
           )}
 
-          <h2 className="rj-days-title">Record harian penulis lari</h2>
+          <h2 className="rj-days-title">Record lari harian Penulis</h2>
           <ul className="rj-days" data-testid="running-daily-list">
             {days.map((day) => (
               <li key={day.date} className="rj-day" data-testid="running-day">

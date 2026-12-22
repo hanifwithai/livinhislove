@@ -15,5 +15,5 @@ export async function GET(request: Request) {
   await refreshRunningJourney((hasData) => (hasData ? 1 : 0));
   const week = new URL(request.url).searchParams.get("week");
   const weekParam = week && /^\d{4}-\d{2}-\d{2}$/.test(week) ? week : null;
-  return Response.json(readRunningJourney(weekParam), { headers: { "Cache-Control": "no-store" } });
+  return Response.json(await readRunningJourney(weekParam), { headers: { "Cache-Control": "no-store" } });
 }

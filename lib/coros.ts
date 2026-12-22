@@ -2,6 +2,12 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import type { RunRecord } from "@/lib/strava";
+import {
+  useGitHub,
+  ghGetMarkdown,
+  ghPutMarkdown,
+  ghDeleteMarkdown,
+} from "@/lib/content.github";
 
 /**
  * RunningJourney — integrasi COROS (COROS MCP, OAuth 2.0) untuk halaman /running-journey.
@@ -24,6 +30,44 @@ import type { RunRecord } from "@/lib/strava";
 const DATA_DIR = path.join(process.cwd(), ".data", "coros");
 const AUTH_FILE = path.join(DATA_DIR, "auth.json");
 const ACTIVITIES_FILE = path.join(DATA_DIR, "activities.json");
+
+/** Path berkas data COROS di repository GitHub (digunakan saat filesystem read-only, mis. Vercel). */
+const COROS_GITHUB_AUTH = ".data/coros/auth.json";
+const COROS_GITHUB_ACTIVITIES = ".data/coros/activities.json";
+const COROS_GITHUB_PERSONAL_RECORDS = ".data/coros/personal-records.json";
+
+/** Baca file JSON dari GitHub (null jika tidak ada atau GITHUB_TOKEN belum diatur). */
+async function ghGetJson(subpath: string): Promise<{ data: unknown; sha: string } | null> {
+  if (!useGitHub()) return null;
+  try {
+    const slash = subpath.indexOf("/");
+    const dir = subpath.slice(0, slash);
+    const file = subpath.slice(slash + 1);
+    const got = await ghGetMarkdown(dir, file);
+    if (!got) return null;
+    return { data: JSON.parse(got.content), sha: got.sha };
+  } catch {
+    return null;
+  }
+}
+
+/** Tulis file JSON ke GitHub. */
+async function ghPutJson(subpath: string, data: unknown, message: string, sha?: string): Promise<unknown> {
+  if (!useGitHub()) throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables.");
+  const slash = subpath.indexOf("/");
+  const dir = subpath.slice(0, slash);
+  const file = subpath.slice(slash + 1);
+  return ghPutMarkdown(dir, file, JSON.stringify(data, null, 2), message, sha);
+}
+
+/** Hapus file JSON dari GitHub. */
+async function ghDeleteJson(subpath: string, message: string, sha: string): Promise<unknown> {
+  if (!useGitHub()) throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables.");
+  const slash = subpath.indexOf("/");
+  const dir = subpath.slice(0, slash);
+  const file = subpath.slice(slash + 1);
+  return ghDeleteMarkdown(dir, file, message, sha);
+}
 
 export function getCorosMcpUrl(): string {
   return (process.env.COROS_MCP_URL || "https://mcp.coros.com/mcp").replace(/\/$/, "");
@@ -54,7 +98,14 @@ type ActivitiesFile = {
   fitness?: CorosFitness;
 };
 
+const IS_VERCEL = process.env.VERCEL === "1";
+
 function ensureDir() {
+  // Pada Vercel serverless filesystem read-only dan tanpa GitHub, jangan menulis ke
+  // .data/ agar pesan error jelas (bukan EROFS mentah).
+  if (IS_VERCEL && !useGitHub()) {
+    throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Data COROS tidak dapat disimpan karena filesystem read-only.");
+  }
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
@@ -65,7 +116,7 @@ function writeJsonAtomic(file: string, data: unknown) {
   fs.renameSync(tmp, file);
 }
 
-export function readCorosAuth(): CorosAuth | null {
+export async function readCorosAuth(): Promise<CorosAuth | null> {
   // Di mode read-only (filesystem serverless), kredensial bisa disuplai lewat env.
   const fromEnv = process.env.COROS_AUTH_JSON;
   if (fromEnv) {
@@ -73,7 +124,19 @@ export function readCorosAuth(): CorosAuth | null {
       const parsed = JSON.parse(fromEnv) as CorosAuth;
       if (parsed?.access_token) return parsed;
     } catch {
-      /* jatuh ke file */
+      /* jatuh ke GitHub / file */
+    }
+  }
+  // Baca dari GitHub saat GITHUB_TOKEN tersedia (produksi Vercel read-only).
+  if (useGitHub()) {
+    try {
+      const got = await ghGetJson(COROS_GITHUB_AUTH);
+      if (got?.data && typeof got.data === "object") {
+        const parsed = got.data as CorosAuth;
+        if (parsed?.access_token) return parsed;
+      }
+    } catch {
+      /* jatuh ke file lokal */
     }
   }
   try {
@@ -85,11 +148,26 @@ export function readCorosAuth(): CorosAuth | null {
   }
 }
 
-function writeCorosAuth(auth: CorosAuth) {
+async function writeCorosAuth(auth: CorosAuth) {
+  if (useGitHub()) {
+    await ghPutJson(COROS_GITHUB_AUTH, auth, "coros: simpan auth");
+    return;
+  }
   writeJsonAtomic(AUTH_FILE, auth);
 }
 
-export function clearCorosAuth() {
+export async function clearCorosAuth() {
+  if (useGitHub()) {
+    try {
+      const got = await ghGetJson(COROS_GITHUB_AUTH);
+      if (got) {
+        await ghDeleteJson(COROS_GITHUB_AUTH, "coros: hapus auth", got.sha);
+      }
+    } catch {
+      /* ignore */
+    }
+    return;
+  }
   try {
     if (fs.existsSync(AUTH_FILE)) fs.unlinkSync(AUTH_FILE);
   } catch {
@@ -97,14 +175,32 @@ export function clearCorosAuth() {
   }
 }
 
-export function readCorosActivities(): ActivitiesFile {
+export async function readCorosActivities(): Promise<ActivitiesFile> {
   const fromEnv = process.env.COROS_ACTIVITIES_JSON;
   if (fromEnv) {
     try {
       const parsed = JSON.parse(fromEnv) as ActivitiesFile;
       if (Array.isArray(parsed.activities)) return parsed;
     } catch {
-      /* jatuh ke file */
+      /* jatuh ke GitHub / file */
+    }
+  }
+  if (useGitHub()) {
+    try {
+      const got = await ghGetJson(COROS_GITHUB_ACTIVITIES);
+      if (got?.data && typeof got.data === "object") {
+        const parsed = got.data as ActivitiesFile;
+        if (Array.isArray(parsed.activities)) {
+          return {
+            activities: parsed.activities,
+            syncedAt: parsed.syncedAt,
+            lastSyncError: parsed.lastSyncError ?? null,
+            fitness: parsed.fitness,
+          };
+        }
+      }
+    } catch {
+      /* jatuh ke file lokal */
     }
   }
   try {
@@ -121,7 +217,11 @@ export function readCorosActivities(): ActivitiesFile {
   }
 }
 
-function writeCorosActivities(file: ActivitiesFile) {
+async function writeCorosActivities(file: ActivitiesFile) {
+  if (useGitHub()) {
+    await ghPutJson(COROS_GITHUB_ACTIVITIES, file, "coros: simpan aktivitas");
+    return;
+  }
   writeJsonAtomic(ACTIVITIES_FILE, file);
 }
 
@@ -189,21 +289,32 @@ export function createOAuthState(): { state: string; codeVerifier: string } {
   return { state: `${nonce}.${sig}`, codeVerifier };
 }
 
-export function verifyAndConsumeOAuthState(state: string): string | null {
+export async function verifyAndConsumeOAuthState(state: string): Promise<string | null> {
   const [nonce, sig] = (state ?? "").split(".");
   if (!nonce || !sig) return null;
-  try {
-    if (!fs.existsSync(AUTH_FILE)) return null;
-    const pending = JSON.parse(fs.readFileSync(AUTH_FILE, "utf8")) as Partial<CorosAuth> & { pendingNonce?: string; pendingVerifier?: string };
-    if (!pending.pendingNonce || !pending.pendingVerifier || pending.pendingNonce !== nonce) return null;
-    const expected = crypto.createHmac("sha256", pending.pendingVerifier).update(nonce).digest("hex").slice(0, 16);
-    const a = Buffer.from(sig);
-    const b = Buffer.from(expected);
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-    return pending.pendingVerifier;
-  } catch {
-    return null;
+  let pending: Partial<CorosAuth> & { pendingNonce?: string; pendingVerifier?: string } | null = null;
+  if (useGitHub()) {
+    try {
+      const got = await ghGetJson(COROS_GITHUB_AUTH);
+      if (got?.data && typeof got.data === "object") pending = got.data as unknown as typeof pending;
+    } catch {
+      /* jatuh ke file */
+    }
   }
+  if (!pending) {
+    try {
+      if (!fs.existsSync(AUTH_FILE)) return null;
+      pending = JSON.parse(fs.readFileSync(AUTH_FILE, "utf8")) as Partial<CorosAuth> & { pendingNonce?: string; pendingVerifier?: string };
+    } catch {
+      return null;
+    }
+  }
+  if (!pending.pendingNonce || !pending.pendingVerifier || pending.pendingNonce !== nonce) return null;
+  const expected = crypto.createHmac("sha256", pending.pendingVerifier).update(nonce).digest("hex").slice(0, 16);
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  return pending.pendingVerifier;
 }
 
 function pkceChallenge(verifier: string): string {
@@ -217,10 +328,19 @@ function pkceChallenge(verifier: string): string {
 export async function buildCorosAuthorizeUrl(origin: string): Promise<string> {
   const endpoints = await discoverCorosEndpoints();
   let auth: Partial<CorosAuth> = {};
-  try {
-    if (fs.existsSync(AUTH_FILE)) auth = JSON.parse(fs.readFileSync(AUTH_FILE, "utf8")) as CorosAuth;
-  } catch {
-    auth = {};
+  if (useGitHub()) {
+    try {
+      const got = await ghGetJson(COROS_GITHUB_AUTH);
+      if (got?.data && typeof got.data === "object") auth = got.data as Partial<CorosAuth>;
+    } catch {
+      auth = {};
+    }
+  } else {
+    try {
+      if (fs.existsSync(AUTH_FILE)) auth = JSON.parse(fs.readFileSync(AUTH_FILE, "utf8")) as CorosAuth;
+    } catch {
+      auth = {};
+    }
   }
   if (!auth.client_id) {
     if (!endpoints.registrationEndpoint) throw new Error("Server COROS tidak mendukung registrasi klien dinamis.");
@@ -243,7 +363,7 @@ export async function buildCorosAuthorizeUrl(origin: string): Promise<string> {
   }
   const { state, codeVerifier } = createOAuthState();
   const [nonce] = state.split(".");
-  writeCorosAuth({
+  await writeCorosAuth({
     ...auth,
     client_id: auth.client_id,
     token_endpoint: endpoints.tokenEndpoint,
@@ -292,10 +412,19 @@ async function requestToken(auth: CorosAuth, body: Record<string, string>): Prom
 /** Tukar authorization code (dari callback) menjadi token, lalu simpan. */
 export async function exchangeCorosCode(code: string, codeVerifier: string, origin: string): Promise<CorosAuth> {
   let auth: Partial<CorosAuth> = {};
-  try {
-    if (fs.existsSync(AUTH_FILE)) auth = JSON.parse(fs.readFileSync(AUTH_FILE, "utf8")) as CorosAuth;
-  } catch {
-    auth = {};
+  if (useGitHub()) {
+    try {
+      const got = await ghGetJson(COROS_GITHUB_AUTH);
+      if (got?.data && typeof got.data === "object") auth = got.data as Partial<CorosAuth>;
+    } catch {
+      auth = {};
+    }
+  } else {
+    try {
+      if (fs.existsSync(AUTH_FILE)) auth = JSON.parse(fs.readFileSync(AUTH_FILE, "utf8")) as CorosAuth;
+    } catch {
+      auth = {};
+    }
   }
   if (!auth.client_id) throw new Error("Klien COROS belum terdaftar.");
   const token = await requestToken(auth as CorosAuth, {
@@ -318,13 +447,13 @@ export async function exchangeCorosCode(code: string, codeVerifier: string, orig
   };
   delete (next as unknown as Record<string, unknown>).pendingNonce;
   delete (next as unknown as Record<string, unknown>).pendingVerifier;
-  writeCorosAuth(next);
+  await writeCorosAuth(next);
   return next;
 }
 
 /** Ambil access token yang masih berlaku; refresh otomatis bila kedaluwarsa. */
 export async function getCorosAccessToken(): Promise<string | null> {
-  const auth = readCorosAuth();
+  const auth = await readCorosAuth();
   if (!auth?.access_token) return null;
   if (auth.expires_at && auth.expires_at > Date.now() + 60_000) return auth.access_token;
   if (!auth.refresh_token) return auth.access_token;
@@ -340,13 +469,12 @@ export async function getCorosAccessToken(): Promise<string | null> {
     refresh_token: token.refresh_token ?? auth.refresh_token,
     expires_at: Date.now() + (token.expires_in ?? 3600) * 1000,
   };
-  // Jangan menimpa auth milik env read-only.
-  if (!process.env.COROS_AUTH_JSON) writeCorosAuth(next);
+  if (!process.env.COROS_AUTH_JSON) await writeCorosAuth(next);
   return token.access_token;
 }
 
 export async function revokeCoros(): Promise<void> {
-  const auth = readCorosAuth();
+  const auth = await readCorosAuth();
   if (auth?.access_token && auth.revocation_endpoint) {
     await fetch(auth.revocation_endpoint, {
       method: "POST",
@@ -354,7 +482,7 @@ export async function revokeCoros(): Promise<void> {
       body: new URLSearchParams({ token: auth.access_token, client_id: auth.client_id }).toString(),
     }).catch(() => null);
   }
-  clearCorosAuth();
+  await clearCorosAuth();
 }
 
 /* ------------------------------------------------------------------ */
@@ -1031,7 +1159,21 @@ async function enrichCorosPersonalRecords(
   return out;
 }
 
-export function readCorosPersonalRecords(): CorosPersonalRecordsFile {
+export async function readCorosPersonalRecords(): Promise<CorosPersonalRecordsFile> {
+  if (useGitHub()) {
+    try {
+      const got = await ghGetJson(COROS_GITHUB_PERSONAL_RECORDS);
+      if (got?.data && typeof got.data === "object") {
+        const parsed = got.data as Partial<CorosPersonalRecordsFile>;
+        return {
+          updatedAt: parsed.updatedAt ?? null,
+          records: Array.isArray(parsed.records) ? parsed.records : [],
+        };
+      }
+    } catch {
+      /* jatuh ke file */
+    }
+  }
   try {
     if (!fs.existsSync(PERSONAL_RECORDS_FILE)) return { updatedAt: null, records: [] };
     const parsed = JSON.parse(fs.readFileSync(PERSONAL_RECORDS_FILE, "utf8")) as Partial<CorosPersonalRecordsFile>;
@@ -1044,7 +1186,11 @@ export function readCorosPersonalRecords(): CorosPersonalRecordsFile {
   }
 }
 
-function writeCorosPersonalRecords(file: CorosPersonalRecordsFile) {
+async function writeCorosPersonalRecords(file: CorosPersonalRecordsFile) {
+  if (useGitHub()) {
+    await ghPutJson(COROS_GITHUB_PERSONAL_RECORDS, file, "coros: simpan personal records");
+    return;
+  }
   writeJsonAtomic(PERSONAL_RECORDS_FILE, file);
 }
 
@@ -1060,16 +1206,16 @@ export async function syncCorosPersonalRecords(): Promise<{
     if (base.length === 0) {
       return { ok: false, count: 0, total: 0, error: "Tidak ada personal records COROS." };
     }
-    const previous = readCorosPersonalRecords();
+    const previous = await readCorosPersonalRecords();
     const records = await enrichCorosPersonalRecords(base, previous.records);
     const file: CorosPersonalRecordsFile = { updatedAt: new Date().toISOString(), records };
-    writeCorosPersonalRecords(file);
+    await writeCorosPersonalRecords(file);
     return { ok: true, count: base.length, total: records.length, updatedAt: file.updatedAt ?? undefined };
   } catch (e) {
     return {
       ok: false,
       count: 0,
-      total: readCorosPersonalRecords().records.length,
+      total: (await readCorosPersonalRecords()).records.length,
       error: e instanceof Error ? e.message : "Gagal mengambil personal records COROS.",
     };
   }
@@ -1175,10 +1321,10 @@ let syncInFlight: Promise<CorosSyncResult> | null = null;
 export function syncCorosRuns(): Promise<CorosSyncResult> {
   if (syncInFlight) return syncInFlight;
   syncInFlight = runCorosSync()
-    .catch((e: unknown) => ({
+    .catch(async (e: unknown) => ({
       ok: false,
       count: 0,
-      total: readCorosActivities().activities.length,
+      total: (await readCorosActivities()).activities.length,
       error: e instanceof Error ? e.message : "Sinkronisasi COROS gagal.",
     }))
     .finally(() => {
@@ -1188,10 +1334,21 @@ export function syncCorosRuns(): Promise<CorosSyncResult> {
 }
 
 async function runCorosSync(): Promise<CorosSyncResult> {
+  // Di Vercel (filesystem read-only) tanpa GITHUB_TOKEN, sinkronisasi tidak bisa
+  // menyimpan hasil -> gagal cepat dengan pesan jelas sebelum menghubungi COROS.
+  if (IS_VERCEL && !useGitHub()) {
+    return {
+      ok: false,
+      count: 0,
+      total: 0,
+      error: "GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Sinkronisasi COROS tidak dapat disimpan karena filesystem read-only; tambahkan GITHUB_TOKEN lalu redeploy.",
+    };
+  }
+
   const token = await getCorosAccessToken();
   if (!token) return { ok: false, count: 0, total: 0, error: "Belum terhubung ke COROS." };
 
-  const existing = readCorosActivities();
+  const existing = await readCorosActivities();
   const byId = new Map<string, RunRecord>();
   for (const old of existing.activities) byId.set(old.id, old);
 
@@ -1200,7 +1357,7 @@ async function runCorosSync(): Promise<CorosSyncResult> {
     records = await fetchCorosRunRecords();
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : "Sinkronisasi COROS gagal.";
-    writeCorosActivities({ ...existing, lastSyncError: msg });
+    await writeCorosActivities({ ...existing, lastSyncError: msg });
     return { ok: false, count: 0, total: existing.activities.length, error: msg };
   }
 
@@ -1228,7 +1385,7 @@ async function runCorosSync(): Promise<CorosSyncResult> {
   const fitness = await fetchCorosFitness().catch(() => existing.fitness ?? null);
   await syncCorosPersonalRecords().catch(() => null);
 
-  writeCorosActivities({ activities, syncedAt: new Date().toISOString(), lastSyncError: null, fitness: fitness ?? existing.fitness });
+  await writeCorosActivities({ activities, syncedAt: new Date().toISOString(), lastSyncError: null, fitness: fitness ?? existing.fitness });
   return { ok: true, count: records.length, total: activities.length };
 }
 
@@ -1246,8 +1403,8 @@ export function mergeRunRecords(...lists: RunRecord[][]): RunRecord[] {
 }
 
 /** Perbarui caption untuk satu aktivitas COROS. Mengembalikan false bila id tidak ditemukan. */
-export function setCorosRunCaption(id: string, caption: string): boolean {
-  const file = readCorosActivities();
+export async function setCorosRunCaption(id: string, caption: string): Promise<boolean> {
+  const file = await readCorosActivities();
   const idx = file.activities.findIndex((a) => a.id === String(id));
   if (idx === -1) return false;
   file.activities[idx] = {
@@ -1255,6 +1412,6 @@ export function setCorosRunCaption(id: string, caption: string): boolean {
     caption: caption.trim() || undefined,
     captionUpdatedAt: new Date().toISOString(),
   };
-  writeCorosActivities(file);
+  await writeCorosActivities(file);
   return true;
 }

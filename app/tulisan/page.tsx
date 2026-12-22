@@ -1,8 +1,10 @@
 import DailyList from "@/components/DailyList";
-import { getDaily } from "@/lib/content.server";
+import { getDailyLive } from "@/lib/content.server";
 
-export default function TulisanHarian() {
-  const posts = getDaily();
+export const dynamic = "force-dynamic";
+
+export default async function TulisanHarian() {
+  const posts = await getDailyLive();
   return (
     <main className="reading writing" data-testid="writing-page">
       <section className="section pb-0">

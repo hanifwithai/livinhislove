@@ -2,6 +2,15 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import matter from "gray-matter";
+import {
+  useGitHub,
+  writeDailyViaGitHub,
+  writeNovelViaGitHub,
+  deleteFileViaGitHub,
+  setAdminPasswordViaGitHub,
+  readDailyBodyLocal,
+  readNovelBodyLocal,
+} from "@/lib/content.github";
 
 const ROOT = path.join(process.cwd(), "content");
 
@@ -45,7 +54,14 @@ export function getAdminPassword(): string {
   return ADMIN_PASSWORD;
 }
 
-export function setAdminPassword(next: string): void {
+export async function setAdminPassword(next: string): Promise<void> {
+  if (useGitHub()) {
+    await setAdminPasswordViaGitHub(next);
+    return;
+  }
+  if (process.env.VERCEL === "1") {
+    throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Kata sandi tidak dapat disimpan karena filesystem Vercel read-only.");
+  }
   fs.writeFileSync(PASSWORD_FILE, next + "\n", "utf8");
 }
 
@@ -72,14 +88,33 @@ export function checkPassword(password: string): boolean {
   return password === getAdminPassword();
 }
 
-export function deleteFile(kind: "novel" | "tulisan", slug: string): boolean {
+export async function deleteFile(kind: "novel" | "tulisan", slug: string): Promise<boolean> {
   const file = path.join(ROOT, kind, `${slug}.md`);
-  if (!file.startsWith(ROOT) || !fs.existsSync(file)) return false;
+  if (!file.startsWith(ROOT)) return false;
+  if (!useGitHub() && process.env.VERCEL === "1") {
+    throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Penghapusan gagal karena filesystem Vercel read-only.");
+  }
+  if (useGitHub()) {
+    try {
+      await deleteFileViaGitHub(kind, slug);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  if (!fs.existsSync(file)) return false;
   fs.unlinkSync(file);
   return true;
 }
 
-export function writeNovel(input: NovelInput) {
+export async function writeNovel(input: NovelInput): Promise<void> {
+  if (useGitHub()) {
+    await writeNovelViaGitHub(input);
+    return;
+  }
+  if (process.env.VERCEL === "1") {
+    throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Novel tidak dapat disimpan karena filesystem Vercel read-only.");
+  }
   const dir = path.join(ROOT, "novel");
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${input.slug}.md`);
@@ -100,7 +135,14 @@ export function writeNovel(input: NovelInput) {
   fs.writeFileSync(file, fm);
 }
 
-export function writeDaily(input: DailyInput) {
+export async function writeDaily(input: DailyInput): Promise<void> {
+  if (useGitHub()) {
+    await writeDailyViaGitHub(input);
+    return;
+  }
+  if (process.env.VERCEL === "1") {
+    throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Tulisan tidak dapat disimpan karena filesystem Vercel read-only.");
+  }
   const dir = path.join(ROOT, "tulisan");
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${input.slug}.md`);
@@ -113,15 +155,21 @@ export function writeDaily(input: DailyInput) {
   fs.writeFileSync(file, fm);
 }
 
-// Ambil markdown mentah (body saja) untuk form edit
-export function readNovelBody(slug: string): string | undefined {
-  const file = path.join(ROOT, "novel", `${slug}.md`);
-  if (!fs.existsSync(file)) return undefined;
-  return matter(fs.readFileSync(file, "utf8")).content;
+// Ambil markdown mentah (body saja) untuk form edit — prioritas GitHub saat tersedia, lalu filesystem.
+export async function readNovelBody(slug: string): Promise<string | undefined> {
+  if (useGitHub()) {
+    const { ghGetMarkdown } = await import("@/lib/content.github");
+    const got = await ghGetMarkdown("content/novel", `${slug}.md`);
+    if (got) return matter(got.content).content;
+  }
+  return readNovelBodyLocal(slug);
 }
 
-export function readDailyBody(slug: string): string | undefined {
-  const file = path.join(ROOT, "tulisan", `${slug}.md`);
-  if (!fs.existsSync(file)) return undefined;
-  return matter(fs.readFileSync(file, "utf8")).content;
+export async function readDailyBody(slug: string): Promise<string | undefined> {
+  if (useGitHub()) {
+    const { ghGetMarkdown } = await import("@/lib/content.github");
+    const got = await ghGetMarkdown("content/tulisan", `${slug}.md`);
+    if (got) return matter(got.content).content;
+  }
+  return readDailyBodyLocal(slug);
 }

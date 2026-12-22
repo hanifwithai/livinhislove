@@ -1,14 +1,17 @@
 import NovelCard from "@/components/NovelCard";
-import { getNovels } from "@/lib/content.server";
+import { getNovelsLive } from "@/lib/content.server";
 
-export default function NovelTerbit() {
+export const dynamic = "force-dynamic";
+
+export default async function NovelTerbit() {
+  const novels = await getNovelsLive();
   return (
     <main data-testid="novel-shelf-page" style={{ paddingTop: 72 }}>
       <p className="eyebrow">Rak buku</p>
       <h1>Novel Terbit</h1>
       <p className="muted">Klik buku untuk membaca sinopsis dan cerita di balik penerbitannya.</p>
       <div className="shelf" style={{ marginTop: 32 }}>
-        {getNovels().map((n) => (
+        {novels.map((n) => (
           <NovelCard key={n.slug} novel={n} />
         ))}
       </div>

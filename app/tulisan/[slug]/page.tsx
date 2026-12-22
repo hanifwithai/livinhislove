@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDaily, getDailyPost } from "@/lib/content.server";
+import { getDaily, getDailyPostLive } from "@/lib/content.server";
 import ReadingMode from "@/components/ReadingMode";
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return getDaily().map((p) => ({ slug: p.slug }));
@@ -9,7 +11,7 @@ export function generateStaticParams() {
 
 export default async function DailyDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = getDailyPost(slug);
+  const post = await getDailyPostLive(slug);
   if (!post) notFound();
 
   return (

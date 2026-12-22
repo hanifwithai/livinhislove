@@ -57,15 +57,15 @@ function newest(a: string | null | undefined, b: string | null | undefined): str
   return a > b ? a : b;
 }
 
-export function readRunningJourney(weekEndYmd?: string | null): RunningJourneyPayload {
+export async function readRunningJourney(weekEndYmd?: string | null): Promise<RunningJourneyPayload> {
   const stravaAuth = readAuth();
   const stravaFile = readActivities();
-  const corosAuth = readCorosAuth();
-  const corosFile = readCorosActivities();
+  const corosAuth = await readCorosAuth();
+  const corosFile = await readCorosActivities();
 
   const activities = mergeRunRecords(stravaFile.activities, corosFile.activities);
   const fitness = corosFile.fitness ?? null;
-  const corosRecordsFile = readCorosPersonalRecords();
+  const corosRecordsFile = await readCorosPersonalRecords();
   const corosRecords = allTimeRecordsFromCoros(corosRecordsFile.records);
   const allTimeRecords = corosRecords.length > 0 ? corosRecords : buildAllTimeRecords(activities);
   const dashboard = buildRunningDashboard(activities, fitness, weekEndYmd ?? null);
@@ -113,8 +113,9 @@ const STALE_MS = 30_000;
 const RECORDS_STALE_MS = 20_000;
 
 /** Tanggal acuan minggu berjalan untuk dashboard (hari ini, atau aktivitas terbaru bila lebih baru). */
-export function currentDashboardAnchor(payload?: RunningJourneyPayload): string {
-  return dashboardAnchorDate(payload?.activities ?? readRunningJourney().activities);
+export async function currentDashboardAnchor(payload?: RunningJourneyPayload): Promise<string> {
+  const anchor = payload ?? (await readRunningJourney());
+  return dashboardAnchorDate(anchor.activities);
 }
 
 /**
@@ -124,13 +125,13 @@ export function currentDashboardAnchor(payload?: RunningJourneyPayload): string 
  */
 export async function refreshRunningJourney(pagesForStrava: (hasData: boolean) => number): Promise<void> {
   const stravaAuth = readAuth();
-  const corosAuth = readCorosAuth();
+  const corosAuth = await readCorosAuth();
   const stravaFile = readActivities();
-  const corosFile = readCorosActivities();
+  const corosFile = await readCorosActivities();
   const isStale = (syncedAt?: string) => !syncedAt || Date.now() - new Date(syncedAt).getTime() > STALE_MS;
 
   const jobs: Promise<unknown>[] = [];
-  const corosRecordsFile = readCorosPersonalRecords();
+  const corosRecordsFile = await readCorosPersonalRecords();
   const recordsStale =
     !corosRecordsFile.updatedAt || Date.now() - new Date(corosRecordsFile.updatedAt).getTime() > RECORDS_STALE_MS;
 
@@ -159,7 +160,7 @@ export type CombinedSyncResult = {
 /** Sinkronkan penuh semua sumber yang terhubung (dipakai tombol admin / cron). */
 export async function syncAllRunningJourney(): Promise<CombinedSyncResult> {
   const stravaAuth = readAuth();
-  const corosAuth = readCorosAuth();
+  const corosAuth = await readCorosAuth();
   const [strava, coros] = await Promise.all([
     stravaAuth ? syncStravaRuns(0).catch((e: unknown) => ({ ok: false, count: 0, total: 0, pages: 0, error: e instanceof Error ? e.message : "Sinkronisasi gagal." })) : Promise.resolve(undefined),
     corosAuth ? syncCorosRuns().catch((e: unknown) => ({ ok: false, count: 0, total: 0, error: e instanceof Error ? e.message : "Sinkronisasi gagal." })) : Promise.resolve(undefined),
@@ -178,7 +179,7 @@ export async function syncAllRunningJourney(): Promise<CombinedSyncResult> {
     strava,
     coros,
     records,
-    total: readRunningJourney().activities.length,
+    total: (await readRunningJourney()).activities.length,
   };
 }
 

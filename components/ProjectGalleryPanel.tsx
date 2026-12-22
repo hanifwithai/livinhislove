@@ -86,12 +86,14 @@ export default function ProjectGalleryPanel({ token }: { token: string }) {
   };
 
   const uploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
     setUploading(true);
     try {
       const fd = new FormData();
-      fd.append("file", file);
+      for (const file of Array.from(files)) {
+        fd.append("file", file);
+      }
       const res = await fetch("/api/admin/upload", {
         method: "POST",
         headers: { "x-admin-token": token ?? "" },
@@ -99,8 +101,17 @@ export default function ProjectGalleryPanel({ token }: { token: string }) {
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || "Upload gagal");
-      setNewSrc(`/covers/${d.filename}`);
-      setMsg(`Gambar diunggah: ${d.filename}`);
+      const results: Array<{ filename: string; url: string }> = d.results ?? [];
+      for (const r of results) {
+        setGallery((prev) => [
+          ...prev,
+          { src: r.url, alt: r.filename },
+        ]);
+      }
+      setMsg(`${results.length} gambar diunggah.`);
+      if (d.errors && d.errors.length > 0) {
+        setErr((prev) => (prev ? prev + "; " : "") + d.errors.join("; "));
+      }
     } catch (err2) {
       setErr((err2 as Error).message || "Upload gagal");
     } finally {
@@ -227,13 +238,14 @@ export default function ProjectGalleryPanel({ token }: { token: string }) {
               <label className={labelClasses}>Tambah gambar</label>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
                 <div className="relative">
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
-                    onChange={uploadImage}
-                    disabled={uploading}
-                    className="w-full text-xs text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-2 file:text-ink file:cursor-pointer disabled:opacity-60"
-                  />
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                      multiple
+                      onChange={uploadImage}
+                      disabled={uploading}
+                      className="w-full text-xs text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-2 file:text-ink file:cursor-pointer disabled:opacity-60"
+                    />
                   {uploading && <p className="mt-1 text-xs text-muted">Mengunggah…</p>}
                 </div>
                 <div>
