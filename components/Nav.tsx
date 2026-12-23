@@ -76,7 +76,7 @@ export default function Nav() {
       {
         id: "project",
         label: "Project",
-        subtitle: "Karya & proyek",
+        subtitle: "Perjalanan Penulis with His Lens",
         accentColor: "#a8785a",
         reflectionGlow: "rgba(168, 120, 90, 0.55)",
         iconId: "apps",

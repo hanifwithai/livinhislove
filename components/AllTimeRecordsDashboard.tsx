@@ -50,7 +50,7 @@ export default function AllTimeRecordsDashboard({
           </p>
           <h2 className="rjd-title">Running-Journey</h2>
           <p className="rjd-sub">
-            All of Time · data realtime dari akun COROS/Strava, diperbarui otomatis.
+            All of Time · data realtime dari akun COROS, diperbarui otomatis.
           </p>
         </div>
         <div className="rjd-live">

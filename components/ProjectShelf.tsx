@@ -161,13 +161,11 @@ export default function ProjectShelf({
       <div className="sec-head">
         <div>
           <p className="eyebrow">Project</p>
-          <h2>Karya &amp; proyek</h2>
+          <h2>Perjalanan Penulis with His Lens</h2>
         </div>
       </div>
       <p className="muted">
-        Rak buku karya &amp; proyek. Klik sebuah buku untuk membuka sampulnya, lalu klik tombol pada
-        sampul untuk membuka template galeri fotonya. Gambar galeri dapat diperbarui melalui Panel
-        Admin.
+        Rak buku hasil perjalanan Penulis with His Lens. Klik tiap Booklet untuk membuka foto dan gambar yang menjadi bagian dari perjalanan Penulis.
       </p>
       <Bookshelf
         books={books}

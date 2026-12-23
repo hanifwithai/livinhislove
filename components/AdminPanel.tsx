@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import CorosAdminPanel from "@/components/CorosAdminPanel";
 import ProjectGalleryPanel from "@/components/ProjectGalleryPanel";
+import ProfileGalleryPanel from "@/components/ProfileGalleryPanel";
 
 type Kind = "novel" | "tulisan";
 
@@ -425,6 +426,8 @@ export default function AdminPanel({ novels, daily }: { novels: string[]; daily:
             <CorosAdminPanel token={token} />
 
             <ProjectGalleryPanel token={token} />
+
+            <ProfileGalleryPanel token={token} />
 
             <div className="card">
               <div className="flex items-center justify-between mb-3">

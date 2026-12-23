@@ -20,7 +20,7 @@ export default function Footer() {
         doneSubline="Kabar pembaruan berikutnya akan dikirim ke email kamu."
         doneLabel="Terdaftar"
         contactTitle="Tetap terhubung dengan penulis"
-        contactLine="Ikuti karya dan kabar terbaru Mohammad Hanifudin Fuadi."
+        contactLine="Ikuti kabar Penulis yang mengisi Kehidupannya dengan Belajar Berlari, Memotret, dan Menulis"
         contacts={[
           { label: "Instagram", href: INSTAGRAM_URL, icon: "instagram" },
           { label: "Strava", href: STRAVA_URL, icon: "strava" },

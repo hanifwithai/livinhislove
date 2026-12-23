@@ -211,7 +211,7 @@ export default function RunningJourneySection({
           </p>
           <h1 className="detail-title">Running Journey</h1>
           <p className="muted rj-sub">
-            Jejak langkah setiap hari — tersinkron otomatis dari Strava &amp; COROS.
+            Jejak langkah Penulis — tersinkron otomatis dari COROS.
             {data.athlete ? (
               <>
                 {" "}
