@@ -22,7 +22,7 @@ export default async function ProfilePage() {
       {/* Section 1: Orbit Hero — full viewport height, background gunung Rinjani dengan overlay 60% agar tidak terlalu terang */}
       <section className="relative min-h-screen overflow-hidden bg-[url('/gallery/motion%20header/background%20section%20profile%20hero.png')] bg-cover bg-center bg-no-repeat">
         <div className="absolute inset-0 bg-black/60" />
-        <div className="relative origin-top scale-125 z-10">
+        <div className="relative z-10">
           <OrbitHero
             minimal
             transparentBg

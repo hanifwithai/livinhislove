@@ -54,8 +54,15 @@ export default function ProfileAudioManager() {
       { threshold: 0.3 }
     );
 
-    const galleryEl = document.querySelector("[data-profile-gallery]") as HTMLElement | null;
-    if (galleryEl) obs.observe(galleryEl);
+    const tryObserve = () => {
+      const galleryEl = document.querySelector("[data-profile-gallery]") as HTMLElement | null;
+      if (galleryEl) {
+        obs.observe(galleryEl);
+      } else {
+        setTimeout(tryObserve, 500);
+      }
+    };
+    tryObserve();
 
     return () => {
       obs.disconnect();
