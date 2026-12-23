@@ -101,6 +101,8 @@ const CSS3 = `
 .oh .badge .star,.oh .br-star{animation:oh-twinkle 4s ease-in-out 2s infinite}
 .oh .corner{animation:oh-rise 1s cubic-bezier(.2,.8,.2,1) 1.25s both}
 
+.oh-transparent{background:transparent!important}
+
 .oh.still *,.oh.still *::before{animation:none!important}
 `;
 
@@ -139,6 +141,8 @@ export interface OrbitHeroProps {
   className?: string;
   /** Mode minimal: hanya foto pusat dan ring foto melingkar, tanpa teks/tombol/badge. */
   minimal?: boolean;
+  /** Hilangkan background radial-gradient .oh agar background section (mis. gambar gunung) terlihat. */
+  transparentBg?: boolean;
 }
 
 function photoInner(src: string): string {
@@ -157,6 +161,7 @@ export function OrbitHero({
   ringSeconds = 46,
   className,
   minimal = false,
+  transparentBg = false,
 }: OrbitHeroProps) {
   const root = useRef<HTMLElement>(null);
   const spinRef = useRef<HTMLDivElement>(null);
@@ -217,7 +222,7 @@ export function OrbitHero({
   }, [ringSeconds]);
 
   return (
-    <section ref={root} className={"oh" + (className ? " " + className : "")}>
+    <section ref={root} className={"oh" + (transparentBg ? " oh-transparent" : "") + (className ? " " + className : "")}>
       <style>{CSS + CSS2 + CSS3 + CSS4}</style>
       <div className="oh-stage">
         {!minimal && (
