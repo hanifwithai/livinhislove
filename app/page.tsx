@@ -4,7 +4,6 @@ import DailyList from "@/components/DailyList";
 import { getDailyLive, getNovelsLive } from "@/lib/content.server";
 import NewsletterForm from "@/components/NewsletterForm";
 import TokyoSkylineHero from "@/components/ui/sunset-skyline-hero";
-import BackgroundAudio from "@/components/AudioPlayer";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +13,6 @@ export default async function Dashboard() {
 
   return (
     <main data-testid="home-page" className="home-page">
-      <BackgroundAudio />
       <section className="hero-embed">
         <TokyoSkylineHero
           title="あなたは、今から永遠に敬愛し続ける人物です。"

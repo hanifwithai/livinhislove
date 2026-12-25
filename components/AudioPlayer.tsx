@@ -2,13 +2,13 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { stopSectionBacksound } from '@/components/sectionBacksound';
 
 const DEFAULT_SRC = '/Audio/Koi%20no%20Tsuzuki%20-%20%E8%88%9F%E6%B4%A5%E7%9C%9F%E7%BF%94.mp3';
 
-/**
- * Lagu pengantar "Koi no Tsuzuki" HANYA untuk section hero / web utama ("/").
- * Di section lain ia tidak diputar sama sekali (elemen tidak dirender), dan
- * hanya lagu milik section tersebut yang autoplay + looping.
+/** Lagu pengantar "Koi no Tsuzuki" HANYA untuk section hero / web utama ("/").
+ *  Di section lain lagu ini berhenti (pause + reset). Saat user masuk kembali
+ *  ke hero, lagu berhenti dulu lalu diputar ulang dari awal (replay).
  */
 function isHeroPath(pathname: string | null): boolean {
   return !pathname || pathname === '/' || pathname === '';
@@ -24,7 +24,7 @@ export default function BackgroundAudio() {
     if (!audio) return;
 
     if (!isHero) {
-      // Bukan section hero: pastikan lagu pengantar benar-benar berhenti.
+      // Bukan section hero: pastikan lagu pengantar berhenti.
       audio.loop = false;
       audio.pause();
       try {
@@ -35,10 +35,19 @@ export default function BackgroundAudio() {
       return;
     }
 
+    // Masuk ke hero: backsound section lain dihentikan, lalu lagu pengantar
+    // selalu diputar ulang dari awal (replay).
+    stopSectionBacksound();
+
     const owner = audioRef;
     let disposed = false;
     audio.loop = true;
     audio.volume = 1;
+    try {
+      audio.currentTime = 0;
+    } catch {
+      /* abaikan */
+    }
 
     const playMutedFallback = () => {
       if (disposed) return;
@@ -115,12 +124,14 @@ export default function BackgroundAudio() {
       document.removeEventListener('click', unmute);
       audio.loop = false;
       originalPause();
+      try {
+        audio.currentTime = 0;
+      } catch {
+        /* abaikan */
+      }
       audio.pause = originalPause;
     };
   }, [isHero]);
-
-  // Jangan render elemen audio di section selain hero (tidak ada request / play).
-  if (!isHero) return null;
 
   return (
     <audio
@@ -129,7 +140,9 @@ export default function BackgroundAudio() {
       autoPlay
       loop
       playsInline
+      preload="auto"
       className="fixed bottom-4 right-4 z-50"
+      style={{ display: 'none' }}
     >
       <source src={DEFAULT_SRC} type="audio/mpeg" />
     </audio>

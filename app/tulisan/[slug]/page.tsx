@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDaily, getDailyPostLive } from "@/lib/content.server";
 import ReadingMode from "@/components/ReadingMode";
+import TulisanBacksound from "@/components/TulisanBacksound";
 import IntroSongPlayer from "@/components/IntroSongPlayer";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,8 @@ export default async function DailyDetail({ params }: { params: Promise<{ slug: 
 
   return (
     <main className="reading writing" data-testid="writing-detail-page">
+      {/* Mungkin tetap mengiringi selama user membaca tulisan di section ini. */}
+      <TulisanBacksound src="/Audio/Mungkin.mp3" />
       <section className="section">
         <div className="container">
           <p className="muted text-xs uppercase tracking-wider mb-3">{post.date}</p>

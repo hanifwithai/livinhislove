@@ -57,7 +57,7 @@ const CATEGORY_BOOKLETS: ProjectBooklet[] = [
     "photo-1517841905240-472988babdf9",
     "photo-1539571696357-5a69c17a67c6",
   ], ["Potret wanita tersenyum", "Potret pria berjaket", "Potret pria berkacamata", "Potret wanita berambut panjang", "Potret wanita dengan latar taman", "Potret pria dengan cahaya lembut"]),
-  booklet("fashion", "Fashion Fotografi", "#e91e63", 32, "image-player", [
+  booklet("fashion", "Fashion", "#e91e63", 32, "image-player", [
     "photo-1483985988355-763728e1935b",
     "photo-1490481651871-ab68de25d43d",
     "photo-1509631179647-0177331693ae",
@@ -145,7 +145,7 @@ const CATEGORY_BOOKLETS: ProjectBooklet[] = [
     "photo-1517486808906-6ca8b3f04846",
     "photo-1523240795612-9a054b0db644",
   ], ["Wisudawan toga dilempar", "Wisuda di kampus", "Foto kelulusan", "Wisudawan tersenyum", "Toga wisuda", "Mahasiswa berfoto bersama"]),
-  booklet("cultural", "CulturaL", "#ef6c00", 32, "morph", [
+  booklet("cultural", "Cultural", "#ef6c00", 32, "morph", [
     "photo-1533174072545-7a4b6ad7a6c3",
     "photo-1514525253161-7a46d19cd819",
     "photo-1516450360452-9312f5e86fc7",
