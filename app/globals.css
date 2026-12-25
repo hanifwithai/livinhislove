@@ -54,6 +54,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 
 /* Prominent order link and price for books available to purchase */
 .shelf-item-link{display:block;color:var(--ink);text-decoration:none}
+.novel-open-cta{display:inline-flex;align-items:center;gap:.4rem;margin-top:.85rem;padding:.55rem 1rem;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.78rem;font-weight:700;letter-spacing:.02em;transition:background-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.shelf-item-link:hover .novel-open-cta,.shelf-item-link:focus-visible .novel-open-cta{background:var(--rust);transform:translateX(2px);box-shadow:0 10px 20px -12px rgba(154,103,77,.9)}
+.shelf-item-link:hover h3{color:var(--rust)}
 .order-offer{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1.25rem;padding:1rem 1.15rem;border:1px solid rgba(154,103,77,.28);border-radius:14px;background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(233,226,214,.82));box-shadow:0 12px 28px -22px rgba(32,32,30,.6);text-decoration:none;color:var(--ink);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
 .order-offer:hover{transform:translateY(-3px);border-color:var(--rust);box-shadow:0 16px 32px -20px rgba(32,32,30,.55)}
 .order-price{font:800 clamp(1.45rem,3vw,2rem)/1 var(--serif);letter-spacing:-.045em;color:#78442e;text-shadow:0 1px 0 rgba(255,255,255,.8)}

@@ -37,49 +37,30 @@ export default function AuthorBio() {
           <p className="mt-1 text-sm font-medium tracking-wide text-pink-200/90">Alex · tokoh utama novel</p>
 
           <div className="mt-6 space-y-5 text-[15px] leading-relaxed text-white/80">
+            <p>Hello, everyone!</p>
+
             <p>
-              Halo semuanya, kenalin namaku “Hanif” — gausah tanya nama panjangku, soalnya
-              terlalu bagus untuk disematkan di profile ini. Bahkan aku punya nama panggung
-              yang tidak kalah uniknya, yaitu “Alex”, yang juga aku pakai jadi tokoh/pemeran
-              utama di debut novel pertamaku.
+              <span className="font-bold text-pink-300">I'm not an introverted person</span>, not even remotely. I'm simply someone who appreciates a little indifference toward the rest of the world, because honestly, how could I possibly feel unlucky when life has blessed me with someone as extraordinary as my mother?
             </p>
 
             <p>
-              Sebuah novel yang terinspirasi dari sosok yang sangat aku kagumi setahun
-              belakangan ini, sampai-sampai aku mengibaratkannya sebagai setangkai “<span className="font-semibold text-pink-200">Tulip
-              merah</span>” yang hanya tumbuh di musim tertentu. Dengan keanggunannya, ia juga
-              memiliki kekuatan yang tidak kalah hebat, karena mampu bertahan di tengah
-              dinginnya musim namun tetap terlihat elok dan anggun. Menurutku, seni dan
-              keunikannya justru terletak pada keteguhan yang anggun lagi meneduhkan.
+              <span className="font-bold text-pink-300">Her name is Bilqis</span>, and to me, she is nothing less than a queen. A woman with <span className="font-bold text-pink-300">a kind of superpower</span> that no one else could ever replicate: the ability to make everything feel alright, even when the whole world seems to be falling apart.
             </p>
 
             <p>
-              Selain novel itu, aku juga berinisiatif membangun dan mengisi laman ini
-              sedikit demi sedikit sebagai perjalanan dan record hidupku yang akan aku isi
-              dengan “<span className="font-semibold text-pink-200">BELAJAR</span>”: belajar menjaga rutinitas berlari dan berolahraga, belajar
-              fotografi, dan belajar menjadi seorang penulis. Aku sadar bahwa aku masih
-              banyak kurangnya, tapi darinya aku belajar bahwa “pelajaran terbaik” justru
-              bisa kita dapat ketika kita senantiasa merasa kurang dan selalu mau untuk
-              belajar dan berlatih.
+              <span className="font-bold text-pink-300">I don't mean to sound ungrateful</span> toward the people around me, but truthfully, I have never felt the need to seek the world's approval or affection when I already have the purest form of love standing right beside me. Why would I spend my entire life searching for something that <span className="font-bold text-pink-300">I have already been given in abundance</span>?
             </p>
 
             <p>
-              Aku ingin mengisi sepanjang hidupku yang sementara ini dengan terus menjaga
-              konsistensi <span className="font-semibold text-pink-200">“Belajar”</span> — dan aku yakin bahwa kita semua juga memiliki tujuan
-              dan target kita masing-masing, dengan cara paling indah menurut versi kita
-              masing-masing. Aku memilih tiga jalan ini, dengan satu inspirasi besar yang
-              menjadi alasan dan penyemangatku, meski aku belum benar-benar yakin dengan
-              pondasiku saat ini. Tapi aku ingin membuktikan ke diriku sendiri dan dirinya
-              bahwa aku mampu, meski letih, lelah, dan tertatih. Di sana aku akan terus
-              berjalan, melangkahkan sepasang sepatuku ini kemana saja Tuhan ingin membawaku
-              dan mempertemukanku dengan siapapun ciptaan-Nya yang Ia kehendaki.
+              Some people spend their lives looking for a hero, a guardian, or someone they can look up to. Meanwhile, I was lucky enough to be born to one. She is my greatest blessing, my safest place, my <span className="font-bold text-pink-300">personal superhero</span>, and the queen of my little universe.
             </p>
 
             <p>
-              Untuk saat ini tidak ada yang benar-benar kuharapkan, kecuali memublikasikan
-              sebuah nama yang ada pada novel yang kubuat berjudul <span className="font-semibold text-pink-200">“Daftar Ibu yang Hebat”</span> —
-              salah seorang tokoh yang begitu berarti dalam hidupku kini, nanti, dan
-              seterusnya.
+              <span className="font-bold text-pink-300">I suppose the rest of the world has some pretty big shoes to fill</span>. And if being this lucky is something I should be grateful for every single day, then I will spend my entire life doing exactly that.
+            </p>
+
+            <p>
+              After all, I may not have everything this world has to offer, but <span className="font-bold text-pink-300">I have Her</span>. And honestly, <span className="font-bold text-pink-300">that feels like having the whole world already</span>.
             </p>
           </div>
 

@@ -33,10 +33,12 @@ export default function ProjectShelf({
   const handleValueChange = useCallback(
     (id: string | null) => {
       if (id === null) {
-        // Klik pada buku yang sedang terbuka -> tampilkan covernya dulu.
-        if (activeId) setMode("cover");
-      } else {
+        // Klik pada buku yang sedang terbuka -> tutup kembali ke rak.
         setMode("shelf");
+        setActiveId(null);
+      } else {
+        // Buka booklet: tampilkan sampulnya terlebih dahulu.
+        setMode("cover");
         setActiveId(id);
       }
     },

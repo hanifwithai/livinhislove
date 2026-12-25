@@ -28,6 +28,9 @@ export async function getSubscribers(): Promise<Subscriber[]> {
 
 export async function addSubscriber(email: string): Promise<Subscriber | null> {
   if (useGitHub()) return addSubscriberViaGitHub(email);
+  if (process.env.VERCEL === "1") {
+    throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Data pelanggan tidak dapat disimpan karena filesystem read-only.");
+  }
   const subscribers = readSubscribersLocal();
   const existing = subscribers.find((s) => s.email === email);
   if (existing) return existing;
@@ -39,6 +42,9 @@ export async function addSubscriber(email: string): Promise<Subscriber | null> {
 
 export async function removeSubscriber(email: string): Promise<boolean> {
   if (useGitHub()) return removeSubscriberViaGitHub(email);
+  if (process.env.VERCEL === "1") {
+    throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Data pelanggan tidak dapat disimpan karena filesystem read-only.");
+  }
   const subscribers = readSubscribersLocal();
   const next = subscribers.filter((s) => s.email !== email);
   if (next.length === subscribers.length) return false;

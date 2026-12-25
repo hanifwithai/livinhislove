@@ -1,4 +1,5 @@
 import DailyList from "@/components/DailyList";
+import TulisanBacksound from "@/components/TulisanBacksound";
 import { getDailyLive } from "@/lib/content.server";
 
 export const dynamic = "force-dynamic";
@@ -7,6 +8,7 @@ export default async function TulisanHarian() {
   const posts = await getDailyLive();
   return (
     <main className="reading writing" data-testid="writing-page">
+      <TulisanBacksound src="/Audio/Mungkin.mp3" />
       <section className="section pb-0">
         <div className="container">
           <p className="eyebrow">Diperbarui setiap hari</p>

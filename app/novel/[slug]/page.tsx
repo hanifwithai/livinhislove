@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReadingMode from "@/components/ReadingMode";
 import NovelDetailBook from "@/components/NovelDetailBook";
+import TulisanBacksound from "@/components/TulisanBacksound";
 import { getNovelLive } from "@/lib/content.server";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,8 @@ export default async function NovelDetail({ params }: { params: Promise<{ slug: 
 
   return (
     <main className="page-wide" data-testid="novel-detail-page">
+      {/* Muara tetap mengiringi selama CTA membuka novel ini. */}
+      <TulisanBacksound src="/Audio/Muara.mp3" />
       <section className="section">
         <div className="container">
           <div className="grid lg:grid-cols-[1fr_1fr] gap-8 items-center mb-12">

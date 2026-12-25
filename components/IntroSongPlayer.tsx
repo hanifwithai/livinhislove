@@ -15,7 +15,8 @@ export default function IntroSongPlayer({ src }: { src: string }) {
     return () => {
       audio.pause();
       audio.src = "";
-      if (bg) bg.play().catch(() => {});
+      // Jangan hidupkan lagi audio layout yang sudah di-handle backsound halaman.
+      if (bg && bg.isConnected) bg.play().catch(() => {});
     };
   }, [src]);
 

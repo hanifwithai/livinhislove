@@ -96,7 +96,12 @@ type ActivitiesFile = {
 /** Jumlah halaman maksimum untuk sinkronisasi riwayat penuh (30 aktivitas/halaman). */
 const MAX_HISTORY_PAGES = 40;
 
+const IS_VERCEL = process.env.VERCEL === "1";
+
 function ensureDir() {
+  if (IS_VERCEL) {
+    throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Data Strava tidak dapat disimpan karena filesystem read-only.");
+  }
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 

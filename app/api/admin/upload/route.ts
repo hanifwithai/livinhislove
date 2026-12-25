@@ -22,7 +22,12 @@ function extFor(mime: string): string {
   return mime.split("/")[1]?.replace("jpeg", "jpg") || "img";
 }
 
+const IS_VERCEL = process.env.VERCEL === "1";
+
 async function saveLocal(file: File): Promise<{ filename: string; url: string }> {
+  if (IS_VERCEL) {
+    throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Upload gambar tidak dapat disimpan karena filesystem read-only.");
+  }
   if (file.size === 0) throw new Error("File kosong.");
   if (file.size > MAX_SIZE) throw new Error("File maksimal 5MB.");
   if (!ALLOWED.has(file.type)) throw new Error(`Tipe file tidak didukung (${file.type}).`);

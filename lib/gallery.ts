@@ -28,6 +28,9 @@ export async function saveGallery(data: GalleryData): Promise<void> {
     await ghPutMarkdown("content", FILE, JSON.stringify(data, null, 2), "admin: update gallery");
     return;
   }
+  if (process.env.VERCEL === "1") {
+    throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Data galeri tidak dapat disimpan karena filesystem read-only.");
+  }
   fs.mkdirSync(ROOT, { recursive: true });
   fs.writeFileSync(path.join(ROOT, FILE), JSON.stringify(data, null, 2));
 }

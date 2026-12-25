@@ -320,6 +320,9 @@ export function readProjects(): ProjectsData {
 }
 
 export function writeProjects(data: ProjectsData): void {
+  if (process.env.VERCEL === "1") {
+    throw new Error("GITHUB_TOKEN tidak dikonfigurasi di Vercel Environment Variables. Data project tidak dapat disimpan karena filesystem read-only.");
+  }
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
   fs.writeFileSync(FILE, JSON.stringify(data, null, 2));
 }
